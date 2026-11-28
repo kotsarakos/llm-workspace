@@ -7,6 +7,7 @@ Custom [Model Context Protocol](https://modelcontextprotocol.io) servers that gi
 | [`spotify/`](spotify/)             | **Spotify**              | `open_spotify`, `close_spotify`, `restart_spotify`, `playback`, `search_music`, `play_music`, `now_playing` | 8765 |
 | [`notifications/`](notifications/) | **Notifications**        | `notify`, `set_reminder`, `list_reminders`, `cancel_reminder`                                               | 8767 |
 | [`pc-specs/`](pc-specs/)           | **PC Specs** (read-only) | `get_pc_specs`                                                                                              | 8768 |
+| [`weather/`](weather/)             | **Weather** (read-only)  | `get_weather`                                                                                               | 8769 |
 
 ## How it fits together
 
