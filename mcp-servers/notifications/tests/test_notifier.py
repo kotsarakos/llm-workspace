@@ -40,7 +40,9 @@ def test_no_notification_system(monkeypatch):
 @pytest.mark.parametrize(("code", "expected"), [(3, "turned off"), (1, "refused")])
 def test_failures_are_short(monkeypatch, code, expected):
     monkeypatch.setattr(notifier, "build_command", lambda *_a: ["x"])
-    monkeypatch.setattr(notifier.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, code, b"", b"secret turned off"))
+    monkeypatch.setattr(
+        notifier.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, code, b"", b"secret turned off")
+    )
     with pytest.raises(NotifyError, match=expected) as err:
         notifier.show("t", "m")
     assert "secret" not in str(err.value)

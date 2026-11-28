@@ -191,7 +191,10 @@ def test_pause_when_already_paused_does_not_toggle():
 
 def test_play_music_without_active_device_plays_on_computer():
     """Regression: 404 NO_ACTIVE_DEVICE only opened the track page instead of playing."""
-    api = FakeApi(active_device=False, devices=[Device("ph", "My-Phone", "Smartphone", False), Device("pc1", "My-PC", "Computer", False)])
+    api = FakeApi(
+        active_device=False,
+        devices=[Device("ph", "My-Phone", "Smartphone", False), Device("pc1", "My-PC", "Computer", False)],
+    )
     svc, desk = make(api)
     assert svc.play("song") == "Playing Song — Artist on My-PC."
     assert api.calls[-1] == ("play", SONG, "pc1")
@@ -226,7 +229,10 @@ def test_now_playing_card_with_api():
             return {"title": "Song", "artists": "Artist", "is_playing": True}
 
     svc, _ = make(WithCard())
-    assert svc.now_playing_card() == {"available": True, "track": {"title": "Song", "artists": "Artist", "is_playing": True}}
+    assert svc.now_playing_card() == {
+        "available": True,
+        "track": {"title": "Song", "artists": "Artist", "is_playing": True},
+    }
 
 
 def test_now_playing_card_never_raises():

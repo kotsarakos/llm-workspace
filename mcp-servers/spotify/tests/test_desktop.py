@@ -24,7 +24,7 @@ def test_search_uri_is_percent_encoded():
     assert build_uri("search", "daft punk") == "spotify:search:daft%20punk"
 
 
-@pytest.mark.parametrize("evil", ["x'; Remove-Item C:\\ -Recurse; '", "a\"b", "$(calc)", "`whoami`"])
+@pytest.mark.parametrize("evil", ["x'; Remove-Item C:\\ -Recurse; '", 'a"b', "$(calc)", "`whoami`"])
 def test_search_uri_neutralises_injection(evil):
     uri = build_uri("search", evil)
     assert all(ch not in uri for ch in "'\";$` ")

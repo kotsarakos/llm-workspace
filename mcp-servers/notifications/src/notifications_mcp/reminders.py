@@ -98,7 +98,13 @@ def describe(reminder: Reminder, now: datetime) -> str:
     due = reminder.due_at
     minutes = max(0, round((due - now).total_seconds() / 60))
     when = f"{due:%H:%M}" if due.date() == now.date() else f"{due:%a %d %b %Y %H:%M}"
-    left = "less than 1 min" if minutes < 1 else f"{minutes} min" if minutes < 120 else f"{minutes // 60} h {minutes % 60} min"
+    left = (
+        "less than 1 min"
+        if minutes < 1
+        else f"{minutes} min"
+        if minutes < 120
+        else f"{minutes // 60} h {minutes % 60} min"
+    )
     return f"#{reminder.id} at {when} (in {left}): {reminder.message}"
 
 
