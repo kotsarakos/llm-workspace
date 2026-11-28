@@ -6,6 +6,7 @@ node_modules
 /.svelte-kit
 /package
 .env
+workspace.env
 .env.*
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*

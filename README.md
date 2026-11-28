@@ -2,9 +2,9 @@
 
 # llm-workspace
 
-### A private AI assistant that runs entirely on your computer and can act on it.
+### A local-first AI assistant that runs on your computer and can act on it.
 
-Chat with local LLMs, give them tools through the **Model Context Protocol (MCP)**, and control apps like Spotify in plain English or Greek. No cloud, no API bills, no data leaving your machine.
+Chat with local LLMs, give them tools through the **Model Context Protocol (MCP)**, and control apps like Spotify in plain English or Greek. With local models your chats stay on your machine and there are no API bills. Cloud services are optional: connecting one, such as the Spotify Web API or a hosted model, sends it the data it needs.
 
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-Python%20SDK-8B5CF6)
