@@ -86,12 +86,15 @@ if [[ "${1:-}" == "--rebuild" ]] || ! docker image inspect "$IMAGE" >/dev/null 2
 fi
 
 say "Starting the web UI..."
+# RAG_EMBEDDING_MODEL_AUTO_UPDATE=False: use the embedding model built into the image. Otherwise the
+# first start downloads every format of it (about 1 GB) before the page opens.
 docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
 docker run -d --name "$CONTAINER" \
   -p "127.0.0.1:${PORT}:8080" \
   -v llm-workspace-data:/app/backend/data \
   -e OLLAMA_BASE_URL="$OLLAMA_URL" \
   -e TOOL_SERVER_CONNECTIONS="$TOOL_SERVERS" \
+  -e RAG_EMBEDDING_MODEL_AUTO_UPDATE=False \
   -e ENABLE_TAGS_GENERATION=False \
   -e ENABLE_FOLLOW_UP_GENERATION=False \
   -e DEFAULT_MODEL_PARAMS='{"keep_alive":"30m"}' \
