@@ -159,6 +159,7 @@ Everything works with defaults. To change the port or model, or to connect the S
 | [`mcp-servers/notifications/`](mcp-servers/notifications/) | Notifications MCP server: desktop notifications and reminders, tests                           |
 | [`mcp-servers/pc-specs/`](mcp-servers/pc-specs/)           | PC specs MCP server: reads RAM, processor, disks, battery and more, tests                      |
 | [`mcp-servers/weather/`](mcp-servers/weather/)             | Weather MCP server: current weather and 7-day forecast, tests                                  |
+| [`mcp-servers/file-finder/`](mcp-servers/file-finder/)     | File finder MCP server: finds where files are saved, tests                                     |
 | [`models/`](models/)                                       | Custom Ollama models (`gemma3-tools`)                                                          |
 | [`docker/`](docker/)                                       | Optional Docker Compose setups from Open WebUI (GPU, monitoring); `start.sh` does not use them |
 | [`docs/`](docs/)                                           | Security policy, troubleshooting, code of conduct, README media                                |
@@ -175,6 +176,7 @@ Everything works with defaults. To change the port or model, or to connect the S
 - [x] Desktop notifications and reminders MCP server
 - [x] Read-only PC specs MCP server
 - [x] Weather MCP server
+- [x] Read-only file finder MCP server
 - [x] Tool calling for Gemma 3
 - [x] One-command setup
 - [ ] Tool-calling benchmark across models (accuracy and latency)
