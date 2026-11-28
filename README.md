@@ -150,6 +150,7 @@ Everything works with defaults. To change the port or model, or to connect the S
 |---|---|
 | [`mcp-servers/`](mcp-servers/) | Custom MCP servers, one folder per server |
 | [`mcp-servers/spotify/`](mcp-servers/spotify/) | Spotify MCP server: tools, Web API client, desktop control, tests |
+| [`mcp-servers/notifications/`](mcp-servers/notifications/) | Notifications MCP server: desktop notifications and reminders, tests |
 | [`models/`](models/) | Custom Ollama models (`gemma3-tools`) |
 | `start.sh` · `stop.sh` | One-command start and stop |
 | `workspace.env.example` | All optional settings |
@@ -160,6 +161,7 @@ Everything works with defaults. To change the port or model, or to connect the S
 
 ## Roadmap
 - [x] Local agent with a Spotify MCP server
+- [x] Desktop notifications and reminders MCP server
 - [x] Tool calling for Gemma 3
 - [x] One-command setup
 - [ ] Tool-calling benchmark across models (accuracy and latency)

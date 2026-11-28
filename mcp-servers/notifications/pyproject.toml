@@ -1,0 +1,26 @@
+[project]
+name = "notifications-mcp"
+version = "0.1.0"
+description = "MCP server for desktop notifications and reminders from llm-workspace"
+readme = "README.md"
+authors = [{ name = "Konstantinos Kotsaras" }]
+requires-python = ">=3.13"
+dependencies = [
+    "mcp>=2.3.0",
+    "pydantic-settings>=2.16.3",
+]
+
+[project.scripts]
+notifications-mcp = "notifications_mcp.server:main"
+
+[build-system]
+requires = ["uv_build>=0.10.9,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

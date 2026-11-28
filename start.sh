@@ -11,6 +11,7 @@ PORT="${LLM_WORKSPACE_PORT:-3000}"
 MODEL="${LLM_MODEL:-qwen3:4b}"
 OLLAMA_URL="${OLLAMA_BASE_URL:-http://host.docker.internal:11434}"
 export SPOTIFY_MCP_PORT="${SPOTIFY_MCP_PORT:-8765}"
+export NOTIFICATIONS_MCP_PORT="${NOTIFICATIONS_MCP_PORT:-8767}"
 # Web UI origins allowed to read the Spotify mini player data.
 export SPOTIFY_MCP_CORS_ORIGINS="${SPOTIFY_MCP_CORS_ORIGINS:-http://localhost:${PORT},http://127.0.0.1:${PORT}}"
 IMAGE=llm-workspace
@@ -67,11 +68,14 @@ start_mcp() {  # name port
   die "MCP server '$name' did not start. See .run/$name.log"
 }
 start_mcp spotify "$SPOTIFY_MCP_PORT"
+start_mcp notifications "$NOTIFICATIONS_MCP_PORT"
 
 # Tool servers llm-workspace connects to automatically (applied on first start of a fresh install).
 TOOL_SERVERS=$(cat <<JSON
 [{"type":"mcp","url":"http://host.docker.internal:${SPOTIFY_MCP_PORT}/mcp","path":"","auth_type":"none","key":"",
-  "config":{"enable":true},"info":{"id":"spotify","name":"Spotify","description":"Open, control and search Spotify"}}]
+  "config":{"enable":true},"info":{"id":"spotify","name":"Spotify","description":"Open, control and search Spotify"}},
+ {"type":"mcp","url":"http://host.docker.internal:${NOTIFICATIONS_MCP_PORT}/mcp","path":"","auth_type":"none","key":"",
+  "config":{"enable":true},"info":{"id":"notifications","name":"Notifications","description":"Desktop notifications and reminders"}}]
 JSON
 )
 

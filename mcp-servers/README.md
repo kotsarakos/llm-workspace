@@ -1,10 +1,11 @@
 # MCP servers
 
-Custom [Model Context Protocol](https://modelcontextprotocol.io) servers that give llm-workspace's local models tools to act on your computer. `./start.sh` (repo root) starts every server and connects it to the web UI automatically.
+Custom [Model Context Protocol](https://modelcontextprotocol.io) servers that give llm-workspace's local models tools to act on your computer. `./start.sh` (repo root) starts every server. A fresh install connects them to the web UI automatically; an existing install keeps its saved connections, so add a new server once in the admin settings (see its README).
 
 | Folder | MCP server | Tools | Port |
 |---|---|---|---|
 | [`spotify/`](spotify/) | **Spotify** | `open_spotify`, `close_spotify`, `restart_spotify`, `playback`, `search_music`, `play_music`, `now_playing` | 8765 |
+| [`notifications/`](notifications/) | **Notifications** | `notify`, `set_reminder`, `list_reminders`, `cancel_reminder` | 8767 |
 
 ## How it fits together
 ```
