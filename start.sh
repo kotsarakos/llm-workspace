@@ -15,6 +15,7 @@ export NOTIFICATIONS_MCP_PORT="${NOTIFICATIONS_MCP_PORT:-8767}"
 export PC_SPECS_MCP_PORT="${PC_SPECS_MCP_PORT:-8768}"
 export WEATHER_MCP_PORT="${WEATHER_MCP_PORT:-8769}"
 export FILE_FINDER_MCP_PORT="${FILE_FINDER_MCP_PORT:-8770}"
+export EMAIL_MCP_PORT="${EMAIL_MCP_PORT:-8771}"
 # Web UI origins allowed to read the Spotify mini player data.
 export SPOTIFY_MCP_CORS_ORIGINS="${SPOTIFY_MCP_CORS_ORIGINS:-http://localhost:${PORT},http://127.0.0.1:${PORT}}"
 IMAGE=llm-workspace
@@ -75,6 +76,7 @@ start_mcp notifications "$NOTIFICATIONS_MCP_PORT"
 start_mcp pc-specs "$PC_SPECS_MCP_PORT"
 start_mcp weather "$WEATHER_MCP_PORT"
 start_mcp file-finder "$FILE_FINDER_MCP_PORT"
+start_mcp email "$EMAIL_MCP_PORT"
 
 # Tool servers llm-workspace connects to automatically (applied on first start of a fresh install).
 TOOL_SERVERS=$(cat <<JSON
@@ -87,7 +89,9 @@ TOOL_SERVERS=$(cat <<JSON
  {"type":"mcp","url":"http://host.docker.internal:${WEATHER_MCP_PORT}/mcp","path":"","auth_type":"none","key":"",
   "config":{"enable":true},"info":{"id":"weather","name":"Weather","description":"Current weather and forecast"}},
  {"type":"mcp","url":"http://host.docker.internal:${FILE_FINDER_MCP_PORT}/mcp","path":"","auth_type":"none","key":"",
-  "config":{"enable":true},"info":{"id":"file-finder","name":"File Finder","description":"Find where files are saved"}}]
+  "config":{"enable":true},"info":{"id":"file-finder","name":"File Finder","description":"Find where files are saved"}},
+ {"type":"mcp","url":"http://host.docker.internal:${EMAIL_MCP_PORT}/mcp","path":"","auth_type":"none","key":"",
+  "config":{"enable":true},"info":{"id":"email","name":"Email","description":"Prepare email drafts for you to review and send"}}]
 JSON
 )
 
@@ -98,6 +102,8 @@ if [[ "${1:-}" == "--rebuild" ]] || ! docker image inspect "$IMAGE" >/dev/null 2
 fi
 
 say "Starting the web UI..."
+# WEBUI_SECRET_KEY_FILE: keep the generated key with the data. Otherwise every start makes a new one, which
+# logs everyone out and breaks the interactive cards in older chats.
 # RAG_EMBEDDING_MODEL_AUTO_UPDATE=False: use the embedding model built into the image. Otherwise the
 # first start downloads every format of it (about 1 GB) before the page opens.
 docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
@@ -106,6 +112,7 @@ docker run -d --name "$CONTAINER" \
   -v llm-workspace-data:/app/backend/data \
   -e OLLAMA_BASE_URL="$OLLAMA_URL" \
   -e TOOL_SERVER_CONNECTIONS="$TOOL_SERVERS" \
+  -e WEBUI_SECRET_KEY_FILE=/app/backend/data/.webui_secret_key \
   -e RAG_EMBEDDING_MODEL_AUTO_UPDATE=False \
   -e ENABLE_TAGS_GENERATION=False \
   -e ENABLE_FOLLOW_UP_GENERATION=False \

@@ -317,3 +317,6 @@ dist
 # llm-workspace
 workspace.env
 .run/
+
+# Personal address book of the email MCP server
+contacts.txt

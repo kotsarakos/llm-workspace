@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Email draft</title>
+		<style>
+			:root {
+				--text: #27272a;
+				--muted: #71717a;
+				--surface: rgba(139, 92, 246, 0.06);
+				--line: rgba(139, 92, 246, 0.28);
+			}
+			:root[data-theme='dark'] {
+				--text: #f4f4f5;
+				--muted: #a1a1aa;
+				--surface: rgba(139, 92, 246, 0.1);
+				color-scheme: dark;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				padding: 2px;
+				font:
+					15px/1.5 system-ui,
+					sans-serif;
+				color: var(--text);
+				background: transparent;
+			}
+			form {
+				border: 1px solid var(--line);
+				border-radius: 16px;
+				background: var(--surface);
+				padding: 14px 18px;
+			}
+			h1 {
+				font-size: 15px;
+				margin: 0 0 8px;
+			}
+			h1 span {
+				font-weight: 400;
+				color: var(--muted);
+			}
+			label {
+				display: flex;
+				gap: 10px;
+				align-items: baseline;
+				border-bottom: 1px solid var(--line);
+			}
+			label b {
+				flex: 0 0 60px;
+				font-weight: 400;
+				font-size: 13px;
+				color: var(--muted);
+			}
+			input,
+			textarea {
+				flex: 1;
+				width: 100%;
+				min-width: 0;
+				border: 0;
+				outline: 0;
+				padding: 8px 0;
+				font: inherit;
+				color: inherit;
+				background: transparent;
+			}
+			input:focus-visible,
+			textarea:focus-visible {
+				box-shadow: 0 2px 0 #8b5cf6;
+			}
+			textarea {
+				display: block;
+				resize: none;
+				overflow: hidden;
+				min-height: 96px;
+			}
+			button {
+				font: inherit;
+				font-size: 14px;
+				padding: 6px 14px;
+				margin: 8px 6px 0 0;
+				border-radius: 10px;
+				border: 1px solid #8b5cf6;
+				color: inherit;
+				background: transparent;
+				cursor: pointer;
+			}
+			button.main {
+				background: #7c3aed;
+				color: #fff;
+			}
+			p {
+				margin: 8px 0 0;
+				font-size: 13px;
+				color: var(--muted);
+			}
+		</style>
+	</head>
+	<body>
+		<form id="card" hidden>
+			<h1>Email draft <span>not sent yet</span></h1>
+			<label><b>To</b><input id="to" autocomplete="off" spellcheck="false" /></label>
+			<label><b>Cc</b><input id="cc" autocomplete="off" spellcheck="false" /></label>
+			<label><b>Subject</b><input id="subject" autocomplete="off" /></label>
+			<textarea id="body" aria-label="Message"></textarea>
+			<button type="button" class="main" data-open="gmail">Open in Gmail</button>
+			<button type="button" data-open="outlook">Open in Outlook.com</button>
+			<button type="button" id="copy">Copy text</button>
+			<p id="note" role="status">
+				Check the recipient and the text. You send it yourself in your mail.
+			</p>
+		</form>
+		<script>
+			const MAX_LINK = 8000; // mail sites refuse longer addresses
+			const ADDRESS =
+				/^[A-Za-z0-9._%+-]{1,64}@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;
+			const $ = (id) => document.getElementById(id);
+			const note = (text) => ($('note').textContent = text);
+
+			// --- Link that opens a filled-in message -------------------------------
+			function addresses(text) {
+				return text
+					.split(/[,;]/)
+					.map((a) => a.trim())
+					.filter(Boolean);
+			}
+
+			function composeLink(service, draft) {
+				const gmail = service === 'gmail';
+				const fields = gmail
+					? { view: 'cm', fs: '1', to: draft.to, su: draft.subject }
+					: { to: draft.to, subject: draft.subject };
+				if (draft.cc) fields.cc = draft.cc;
+				const base = gmail
+					? 'https://mail.google.com/mail/?'
+					: 'https://outlook.live.com/mail/0/deeplink/compose?';
+				const query = (values) =>
+					Object.entries(values)
+						.map(([key, value]) => key + '=' + encodeURIComponent(value.toWellFormed()))
+						.join('&');
+				const full = base + query({ ...fields, body: draft.body });
+				return full.length <= MAX_LINK
+					? { url: full, complete: true }
+					: { url: base + query(fields), complete: false };
+			}
+
+			function readDraft() {
+				const to = addresses($('to').value);
+				const cc = addresses($('cc').value);
+				const bad = [...to, ...cc].find((a) => !ADDRESS.test(a));
+				if (!to.length) throw new Error('Add a recipient.');
+				if (bad) throw new Error('This is not a valid address: ' + bad);
+				return {
+					to: to.join(','),
+					cc: cc.join(','),
+					subject: $('subject').value.trim(),
+					body: $('body').value
+				};
+			}
+
+			// --- MCP Apps messages to and from the chat ----------------------------
+			let nextId = 1;
+			const waiting = new Map();
+			const post = (message) => parent.postMessage({ jsonrpc: '2.0', ...message }, '*');
+			const notify = (method, params) => post({ method, params });
+			const request = (method, params) =>
+				new Promise((resolve, reject) => {
+					waiting.set(nextId, { resolve, reject });
+					post({ id: nextId++, method, params });
+				});
+			const setTheme = (context) => {
+				if (context?.theme) document.documentElement.dataset.theme = context.theme;
+			};
+
+			function resize() {
+				$('body').style.height = 'auto';
+				$('body').style.height = $('body').scrollHeight + 'px';
+				notify('ui/notifications/size-changed', { height: Math.ceil($('card').offsetHeight) + 6 });
+			}
+
+			function show(result) {
+				const draft = result?._meta?.['llm-workspace/draft'];
+				if (!draft) return;
+				$('to').value = draft.to.join(', ');
+				$('cc').value = draft.cc.join(', ');
+				$('subject').value = draft.subject;
+				$('body').value = draft.body;
+				$('card').hidden = false;
+				resize();
+			}
+
+			addEventListener('message', ({ source, data }) => {
+				if (source !== parent || data?.jsonrpc !== '2.0') return;
+				if (data.method === 'ui/notifications/tool-result') show(data.params);
+				else if (data.method === 'ui/notifications/host-context-changed') setTheme(data.params);
+				else if (data.method && data.id !== undefined) {
+					const known = data.method === 'ui/resource-teardown' || data.method === 'ping';
+					post(
+						known
+							? { id: data.id, result: {} }
+							: { id: data.id, error: { code: -32601, message: 'Method not found' } }
+					);
+				} else if (waiting.has(data.id)) {
+					const { resolve, reject } = waiting.get(data.id);
+					waiting.delete(data.id);
+					if (data.error) reject(new Error(data.error.message));
+					else resolve(data.result);
+				}
+			});
+
+			// --- Buttons -----------------------------------------------------------
+			document.querySelectorAll('[data-open]').forEach((button) =>
+				button.addEventListener('click', async () => {
+					try {
+						const link = composeLink(button.dataset.open, readDraft());
+						await request('ui/open-link', { url: link.url });
+						note(
+							link.complete
+								? 'Opened in your mail. Press Send there.'
+								: 'The text is too long to be filled in: use Copy text and paste it there.'
+						);
+					} catch (error) {
+						note(error.message);
+					}
+					resize();
+				})
+			);
+			$('copy').addEventListener('click', () => {
+				$('body').select();
+				note(
+					document.execCommand('copy') ? 'Text copied.' : 'Press Ctrl+C to copy the selected text.'
+				);
+				resize();
+			});
+			$('card').addEventListener('submit', (event) => event.preventDefault());
+			$('body').addEventListener('input', resize);
+			addEventListener('resize', resize);
+
+			request('ui/initialize', {
+				appInfo: { name: 'email-draft', version: '1.0.0' },
+				appCapabilities: {},
+				protocolVersion: '2026-01-26'
+			}).then((result) => {
+				setTheme(result.hostContext);
+				notify('ui/notifications/initialized', {});
+			});
+		</script>
+	</body>
+</html>
