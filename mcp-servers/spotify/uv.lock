@@ -802,6 +802,7 @@ source = { editable = "." }
 dependencies = [
     { name = "mcp" },
     { name = "pydantic-settings" },
+    { name = "requests" },
     { name = "spotipy" },
 ]
 
@@ -814,6 +815,7 @@ dev = [
 requires-dist = [
     { name = "mcp", specifier = ">=2.3.0" },
     { name = "pydantic-settings", specifier = ">=2.16.3" },
+    { name = "requests", specifier = ">=2.34.2" },
     { name = "spotipy", specifier = ">=2.26.0" },
 ]
 

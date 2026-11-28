@@ -8,6 +8,7 @@ requires-python = ">=3.13"
 dependencies = [
     "mcp>=2.3.0",
     "pydantic-settings>=2.16.3",
+    "requests>=2.34.2",
     "spotipy>=2.26.0",
 ]
 

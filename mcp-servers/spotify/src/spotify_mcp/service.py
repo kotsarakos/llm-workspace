@@ -12,6 +12,10 @@ import time
 from collections.abc import Callable
 from typing import Literal
 
+import requests
+import spotipy
+from spotipy.oauth2 import SpotifyOauthError
+
 from spotify_mcp import desktop
 from spotify_mcp.config import Settings
 from spotify_mcp.desktop import DesktopError, MediaKey
@@ -175,10 +179,10 @@ class SpotifyService:
 
     def now_playing_card(self) -> dict:
         """Data for the web UI mini player. Never raises."""
-        api = self._api()
-        if api is None:
-            return {"available": False, "reason": "Spotify API not connected"}
         try:
+            api = self._api()
+            if api is None:
+                return {"available": False, "reason": "Spotify API not connected"}
             card = api.now_playing_card()
         except Exception as exc:  # the mini player must never break the UI
             log.info("now playing card failed: %s", exc)
@@ -200,6 +204,18 @@ def safe(fn: Callable[..., str]) -> Callable[..., str]:
             return fn(*args, **kwargs)
         except (DesktopError, ApiUnavailable, PlaybackRejected) as exc:
             return f"Failed: {exc}"
+        # Details go to the log only: they hold URLs and stack noise the model cannot use.
+        except requests.exceptions.RequestException as exc:
+            log.warning("%s: network error: %s", fn.__name__, exc)
+            return "Failed: Could not reach Spotify. Check the internet connection and try again."
+        except SpotifyOauthError as exc:
+            log.warning("%s: login error: %s", fn.__name__, exc)
+            return "Failed: The Spotify login is no longer valid. Run: uv run spotify-mcp-login"
+        except spotipy.SpotifyException as exc:
+            log.warning("%s: spotify error: %s", fn.__name__, exc)
+            if exc.http_status == 429:
+                return "Failed: Spotify received too many requests. Wait a moment and try again."
+            return f"Failed: Spotify returned an error (HTTP {exc.http_status})."
 
     wrapper.__name__ = fn.__name__
     wrapper.__doc__ = fn.__doc__

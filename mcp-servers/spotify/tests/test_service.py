@@ -1,9 +1,12 @@
 import pytest
+import requests
+import spotipy
+from spotipy.oauth2 import SpotifyOauthError
 
 from spotify_mcp import desktop as real_desktop
 from spotify_mcp.config import Settings
 from spotify_mcp.desktop import MediaKey
-from spotify_mcp.service import SpotifyService
+from spotify_mcp.service import SpotifyService, safe
 from spotify_mcp.web_api import ApiUnavailable, Device, Item, PlaybackRejected
 
 SONG = Item(kind="track", id="abc123", name="Song", subtitle="Artist", uri="spotify:track:abc123")
@@ -233,3 +236,45 @@ def test_now_playing_card_never_raises():
 
     svc, _ = make(Broken())
     assert svc.now_playing_card()["available"] is False
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (requests.exceptions.ConnectionError("api.spotify.com/secret-detail"), "Could not reach Spotify"),
+        (requests.exceptions.ReadTimeout("secret-detail"), "Could not reach Spotify"),
+        (SpotifyOauthError("secret-detail"), "spotify-mcp-login"),
+        (spotipy.SpotifyException(429, -1, "secret-detail"), "too many requests"),
+        (spotipy.SpotifyException(500, -1, "secret-detail"), "HTTP 500"),
+    ],
+)
+@pytest.mark.parametrize("stage", ["create", "search"])
+def test_spotify_errors_become_short_messages(error, expected, stage):
+    def fail(*_args):
+        raise error
+
+    api = FakeApi()
+    api.search = fail
+    service = SpotifyService(
+        Settings(), api_factory=fail if stage == "create" else lambda _s: api, desk=FakeDesktop(), sleep=lambda _s: None
+    )
+    result = safe(service.play)("Billie Jean")
+    assert result.startswith("Failed:")
+    assert expected in result
+    assert "secret-detail" not in result
+
+
+def test_unexpected_errors_still_propagate():
+    def bug():
+        raise KeyError("programming error")
+
+    with pytest.raises(KeyError):
+        safe(bug)()
+
+
+def test_now_playing_card_never_raises_when_login_refresh_fails():
+    def offline(_settings):
+        raise requests.exceptions.ConnectionError("offline")
+
+    service = SpotifyService(Settings(), api_factory=offline, desk=FakeDesktop())
+    assert service.now_playing_card() == {"available": False, "reason": "Spotify unavailable"}
