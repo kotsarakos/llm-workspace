@@ -35,6 +35,8 @@
 	const i18n: any = getContext('i18n');
 	// Preserve translations from the former chat search and preview during extraction.
 	// $i18n.t('Failed to load chat'); $i18n.t('Select a conversation to preview');
+	// $i18n.t('search for tags'); $i18n.t('search for folders'); $i18n.t('search for pinned chats');
+	// $i18n.t('search for shared chats'); $i18n.t('search for archived chats');
 	export let show = false;
 	export let onClose = () => {};
 	export let kind: 'all' | SearchKind = 'all';
