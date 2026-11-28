@@ -2,12 +2,13 @@
 
 Custom [Model Context Protocol](https://modelcontextprotocol.io) servers that give llm-workspace's local models tools to act on your computer. `./start.sh` (repo root) starts every server. A fresh install connects them to the web UI automatically; an existing install keeps its saved connections, so add a new server once in the admin settings (see its README).
 
-| Folder | MCP server | Tools | Port |
-|---|---|---|---|
-| [`spotify/`](spotify/) | **Spotify** | `open_spotify`, `close_spotify`, `restart_spotify`, `playback`, `search_music`, `play_music`, `now_playing` | 8765 |
-| [`notifications/`](notifications/) | **Notifications** | `notify`, `set_reminder`, `list_reminders`, `cancel_reminder` | 8767 |
+| Folder                             | MCP server        | Tools                                                                                                       | Port |
+| ---------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------- | ---- |
+| [`spotify/`](spotify/)             | **Spotify**       | `open_spotify`, `close_spotify`, `restart_spotify`, `playback`, `search_music`, `play_music`, `now_playing` | 8765 |
+| [`notifications/`](notifications/) | **Notifications** | `notify`, `set_reminder`, `list_reminders`, `cancel_reminder`                                               | 8767 |
 
 ## How it fits together
+
 ```
 llm-workspace (Docker) ──MCP / Streamable HTTP──► spotify MCP server (host) ──┬─► Spotify Web API
        ▲                                                                       └─► Spotify desktop app (PowerShell)
@@ -15,6 +16,7 @@ llm-workspace (Docker) ──MCP / Streamable HTTP──► spotify MCP server (
 ```
 
 ## Conventions for new servers
+
 - **One folder per server, named after what it controls** (`spotify/`, `email/`, ...). Package `<name>_mcp`, command `<name>-mcp`.
 - `server.py` only declares MCP tools; the logic lives in plain modules so it is unit-tested without MCP.
 - Works with zero configuration where possible; optional settings come from env / `workspace.env`.

@@ -381,7 +381,7 @@ void main() {
 				probe.fillStyle = value;
 				probe.fillRect(0, 0, 1, 1);
 				const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
-				rgb = [r, g, b].map(v => Math.pow(v / 255, 2.2));
+				rgb = [r, g, b].map((v) => Math.pow(v / 255, 2.2));
 			}
 			colorCache.set(value, rgb);
 			return rgb;
@@ -408,7 +408,8 @@ void main() {
 
 		const render = () => {
 			const s = settings;
-			const presence = state.intro * state.intro * state.intro * (state.intro * (state.intro * 6 - 15) + 10);
+			const presence =
+				state.intro * state.intro * state.intro * (state.intro * (state.intro * 6 - 15) + 10);
 			gl.bindVertexArray(vao);
 			sizeTarget(view.fieldWidth, view.fieldHeight);
 
@@ -438,7 +439,7 @@ void main() {
 			const tint = toLinear(s.color);
 			const tone = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2];
 			const depth = Math.min(1, 0.2 / Math.max(tone, 0.001));
-			const ink = tint.map(v => Math.pow(Math.min(1, v * depth), 1 / 2.2));
+			const ink = tint.map((v) => Math.pow(Math.min(1, v * depth), 1 / 2.2));
 			gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 			gl.viewport(0, 0, canvas.width, canvas.height);
 			gl.useProgram(compositeProgram.program);
@@ -539,7 +540,8 @@ void main() {
 			const rect = container.getBoundingClientRect();
 			pointer.x = event.clientX - rect.left;
 			pointer.y = event.clientY - rect.top;
-			pointer.inside = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height;
+			pointer.inside =
+				pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height;
 			wake();
 		};
 
@@ -555,8 +557,8 @@ void main() {
 
 		const resizeObserver = new ResizeObserver(resize);
 		resizeObserver.observe(container);
-		const intersection = new IntersectionObserver(entries => {
-			visible = entries.some(entry => entry.isIntersecting);
+		const intersection = new IntersectionObserver((entries) => {
+			visible = entries.some((entry) => entry.isIntersecting);
 			if (visible) {
 				last = 0;
 				wake();
@@ -606,6 +608,11 @@ void main() {
 	});
 </script>
 
-<div bind:this={containerEl} class={['relative h-full w-full overflow-hidden', className].filter(Boolean).join(' ')} {...rest}>
-	<canvas bind:this={canvasEl} class="absolute inset-0 block h-full w-full" aria-hidden="true"></canvas>
+<div
+	bind:this={containerEl}
+	class={['relative h-full w-full overflow-hidden', className].filter(Boolean).join(' ')}
+	{...rest}
+>
+	<canvas bind:this={canvasEl} class="absolute inset-0 block h-full w-full" aria-hidden="true"
+	></canvas>
 </div>

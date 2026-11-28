@@ -55,7 +55,8 @@
 	};
 	const TRIGGERS: Trigger[] = ['loop', 'hover', 'view'];
 	const FALLOFF = [0, 0.2, 0.4, 0.6, 0.8, 1];
-	const UNITLESS = /^(opacity|zIndex|fontWeight|lineHeight|flex|flexGrow|flexShrink|order|zoom|scale)$/;
+	const UNITLESS =
+		/^(opacity|zIndex|fontWeight|lineHeight|flex|flexGrow|flexShrink|order|zoom|scale)$/;
 
 	const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -63,7 +64,9 @@
 		Object.entries(value ?? {})
 			.filter(([, v]) => v !== undefined && v !== null && v !== '')
 			.map(([key, v]) => {
-				const name = key.startsWith('--') ? key : key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
+				const name = key.startsWith('--')
+					? key
+					: key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
 				return `${name}:${typeof v === 'number' && !UNITLESS.test(key) ? `${v}px` : v}`;
 			})
 			.join(';');
@@ -82,15 +85,24 @@
 		}
 		const parts = resolved.match(/[\d.]+/g);
 		if (!parts || parts.length < 3) return null;
-		return [Number(parts[0]), Number(parts[1]), Number(parts[2]), parts.length > 3 ? Number(parts[3]) : 1];
+		return [
+			Number(parts[0]),
+			Number(parts[1]),
+			Number(parts[2]),
+			parts.length > 3 ? Number(parts[3]) : 1
+		];
 	};
 
 	const blend = (from: number[], to: number[], amount: number) => {
 		const channel = (a: number, b: number) =>
-			Math.round(Math.pow(Math.pow(a / 255, 2.2) * (1 - amount) + Math.pow(b / 255, 2.2) * amount, 1 / 2.2) * 255);
+			Math.round(
+				Math.pow(Math.pow(a / 255, 2.2) * (1 - amount) + Math.pow(b / 255, 2.2) * amount, 1 / 2.2) *
+					255
+			);
 		const alpha = from[3] * (1 - amount) + to[3] * amount;
 		if (alpha <= 0) return 'rgba(0, 0, 0, 0)';
-		const weigh = (a: number, b: number) => (a * from[3] * (1 - amount) + b * to[3] * amount) / alpha;
+		const weigh = (a: number, b: number) =>
+			(a * from[3] * (1 - amount) + b * to[3] * amount) / alpha;
 		const r = from[3] === to[3] ? channel(from[0], to[0]) : Math.round(weigh(from[0], to[0]));
 		const g = from[3] === to[3] ? channel(from[1], to[1]) : Math.round(weigh(from[1], to[1]));
 		const b = from[3] === to[3] ? channel(from[2], to[2]) : Math.round(weigh(from[2], to[2]));
@@ -147,7 +159,9 @@
 		disabled
 	});
 
-	const rootStyle = $derived([`background-image: linear-gradient(${color}, ${color})`, css(style)].filter(Boolean).join(';'));
+	const rootStyle = $derived(
+		[`background-image: linear-gradient(${color}, ${color})`, css(style)].filter(Boolean).join(';')
+	);
 
 	onMount(() => {
 		const root = rootEl;
@@ -267,7 +281,8 @@
 			if (following) {
 				if (state.pos === null) state.pos = nearest();
 				const stiffness = 220;
-				state.vel += ((state.target - state.pos) * stiffness - state.vel * 2 * Math.sqrt(stiffness)) * dt;
+				state.vel +=
+					((state.target - state.pos) * stiffness - state.vel * 2 * Math.sqrt(stiffness)) * dt;
 				state.pos += state.vel * dt;
 				state.phase = 'follow';
 				draw();
@@ -331,7 +346,8 @@
 			const dy = -Math.cos(radians);
 			const length = Math.abs(rect.width * dx) + Math.abs(rect.height * dy) || 1;
 			const along =
-				(event.clientX - rect.left - rect.width / 2) * dx + (event.clientY - rect.top - rect.height / 2) * dy;
+				(event.clientX - rect.left - rect.width / 2) * dx +
+				(event.clientY - rect.top - rect.height / 2) * dy;
 			return 50 + (along / length) * 100;
 		};
 

@@ -35,7 +35,12 @@
 		'ease-in-out': (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
 	};
 
-	const DIRECTIONS: Record<string, string> = { top: 'to top', bottom: 'to bottom', left: 'to left', right: 'to right' };
+	const DIRECTIONS: Record<string, string> = {
+		top: 'to top',
+		bottom: 'to bottom',
+		left: 'to left',
+		right: 'to right'
+	};
 
 	const clamp01 = (value: number) => Math.min(Math.max(value, 0), 1);
 
@@ -120,7 +125,9 @@
 			const radius = Math.sqrt(Math.max(to * to - from * from, 0));
 			const filter = [
 				`blur(calc(${radius.toFixed(3)}px * var(--gradual-blur-reveal, 1) * var(--gradual-blur-hover, 1)))`,
-				boost !== 1 ? `saturate(calc(1 + ${(boost - 1).toFixed(4)} * var(--gradual-blur-reveal, 1)))` : ''
+				boost !== 1
+					? `saturate(calc(1 + ${(boost - 1).toFixed(4)} * var(--gradual-blur-reveal, 1)))`
+					: ''
 			]
 				.filter(Boolean)
 				.join(' ');
@@ -205,7 +212,8 @@
 		const source: Element | Window = element ?? window;
 		source.addEventListener('scroll', update, { passive: true });
 		window.addEventListener('resize', update);
-		const observer = element && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+		const observer =
+			element && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
 		if (observer && element) {
 			observer.observe(element);
 			if (element.firstElementChild) observer.observe(element.firstElementChild);
@@ -229,7 +237,8 @@
 			frame = 0;
 			if (!point) return;
 			const box = el.getBoundingClientRect();
-			const now = point.x >= box.left && point.x <= box.right && point.y >= box.top && point.y <= box.bottom;
+			const now =
+				point.x >= box.left && point.x <= box.right && point.y >= box.top && point.y <= box.bottom;
 			if (now === inside) return;
 			inside = now;
 			hover = inside ? String(Math.max(intensity, 0)) : '1';
@@ -260,7 +269,8 @@
 		const depth = toLength(vertical ? height : (width ?? height));
 		const span = vertical && width != null ? toLength(width) : null;
 		const rounded = target !== 'page' && !span;
-		const corner = (a: string, b: string) => (rounded && (edge === a || edge === b) ? 'inherit' : undefined);
+		const corner = (a: string, b: string) =>
+			rounded && (edge === a || edge === b) ? 'inherit' : undefined;
 		return [
 			toStyle({
 				position: target === 'page' ? 'fixed' : 'absolute',

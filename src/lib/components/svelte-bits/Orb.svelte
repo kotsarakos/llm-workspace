@@ -281,7 +281,11 @@ void main() {
 	const settings: Settings = $derived.by(() => {
 		const palette: string[] = Array.isArray(colors) ? colors : [];
 		return {
-			colors: [palette[0] ?? '#ff8a4c', palette[1] ?? palette[0] ?? '#4cc2e9', palette[2] ?? '#0f2a5c'].map(String),
+			colors: [
+				palette[0] ?? '#ff8a4c',
+				palette[1] ?? palette[0] ?? '#4cc2e9',
+				palette[2] ?? '#0f2a5c'
+			].map(String),
 			hue,
 			backgroundColor: String(backgroundColor),
 			size: clamp(size, 0.1, 3),
@@ -358,7 +362,11 @@ void main() {
 			const q = 0.211 * r - 0.523 * g + 0.312 * b;
 			const ni = i * cos - q * sin;
 			const nq = i * sin + q * cos;
-			return [y + 0.956 * ni + 0.621 * nq, y - 0.272 * ni - 0.647 * nq, y - 1.106 * ni + 1.703 * nq];
+			return [
+				y + 0.956 * ni + 0.621 * nq,
+				y - 0.272 * ni - 0.647 * nq,
+				y - 1.106 * ni + 1.703 * nq
+			];
 		};
 
 		const view = { width: 1, height: 1 };
@@ -410,7 +418,7 @@ void main() {
 
 		const render = () => {
 			const s = settings;
-			const [c1, c2, c3] = s.colors.map(value => shiftHue(parse(value), s.hue));
+			const [c1, c2, c3] = s.colors.map((value) => shiftHue(parse(value), s.hue));
 			const reveal = state.reveal;
 			const back = reveal - 1;
 			const grow = 1 + 2.2 * back * back * back + 1.2 * back * back;
@@ -432,12 +440,18 @@ void main() {
 			gl.uniform1f(u.uGlow, s.glow);
 			gl.uniform1f(u.uBleed, s.bleed);
 			gl.uniform1f(u.uHighlight, s.highlight);
-			gl.uniform2f(u.uEcho, state.echo * 0.55, state.echo < 1 ? (1 - state.echo) * (1 - state.echo) : 0);
+			gl.uniform2f(
+				u.uEcho,
+				state.echo * 0.55,
+				state.echo < 1 ? (1 - state.echo) * (1 - state.echo) : 0
+			);
 			gl.uniform1f(u.uSwirl, state.swirl);
 			gl.uniform1f(u.uOrbit, state.orbit);
 			gl.uniform1f(
 				u.uReveal,
-				Math.min(1, reveal / 0.55) * Math.min(1, reveal / 0.55) * (3 - 2 * Math.min(1, reveal / 0.55))
+				Math.min(1, reveal / 0.55) *
+					Math.min(1, reveal / 0.55) *
+					(3 - 2 * Math.min(1, reveal / 0.55))
 			);
 			gl.uniform1f(u.uOpacity, s.opacity);
 			gl.uniform1f(u.uTrail, s.trail);
@@ -522,7 +536,8 @@ void main() {
 			const rect = container.getBoundingClientRect();
 			pointer.x = event.clientX - rect.left;
 			pointer.y = event.clientY - rect.top;
-			pointer.inside = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height;
+			pointer.inside =
+				pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height;
 		};
 
 		const onPointerMove = (event: PointerEvent) => {
@@ -557,8 +572,8 @@ void main() {
 
 		const resizeObserver = new ResizeObserver(resize);
 		resizeObserver.observe(container);
-		const intersection = new IntersectionObserver(entries => {
-			visible = entries.some(entry => entry.isIntersecting);
+		const intersection = new IntersectionObserver((entries) => {
+			visible = entries.some((entry) => entry.isIntersecting);
 			if (visible) {
 				last = 0;
 				wake();
@@ -609,6 +624,11 @@ void main() {
 	});
 </script>
 
-<div bind:this={containerEl} class={['relative z-0 h-full w-full overflow-hidden', className].filter(Boolean).join(' ')} {style}>
-	<canvas bind:this={canvasEl} class="absolute inset-0 block h-full w-full" aria-hidden="true"></canvas>
+<div
+	bind:this={containerEl}
+	class={['relative z-0 h-full w-full overflow-hidden', className].filter(Boolean).join(' ')}
+	{style}
+>
+	<canvas bind:this={canvasEl} class="absolute inset-0 block h-full w-full" aria-hidden="true"
+	></canvas>
 </div>

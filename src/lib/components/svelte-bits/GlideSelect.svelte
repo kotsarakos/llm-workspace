@@ -11,9 +11,9 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '0',
-			},
-		],
+				key: '0'
+			}
+		]
 	];
 	const ArrowDown01Icon: readonly (readonly [string, Record<string, string | number>])[] = [
 		[
@@ -24,9 +24,9 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '0',
-			},
-		],
+				key: '0'
+			}
+		]
 	];
 	export interface GlideSelectOption {
 		value: string;
@@ -60,7 +60,7 @@
 	const SIZES: Record<string, { chip: number; row: number; font: number }> = {
 		sm: { chip: 28, row: 26, font: 12 },
 		md: { chip: 32, row: 30, font: 13 },
-		lg: { chip: 44, row: 40, font: 14 },
+		lg: { chip: 44, row: 40, font: 14 }
 	};
 	const PAD = 4;
 	const GAP = 1;
@@ -123,7 +123,7 @@
 		rememberPosition = true,
 		disabled = false,
 		ariaLabel = 'Select',
-		className = '',
+		className = ''
 	}: GlideSelectProps = $props();
 	const items = $derived(options.map(norm));
 	let inner = $state(untrack(() => defaultValue ?? ''));
@@ -150,7 +150,7 @@
 	const pillRef = { current: untrack(() => null) as HTMLSpanElement | null };
 	const instant = { current: untrack(() => false) };
 	const closeTimer = {
-		current: untrack(() => undefined) as ReturnType<typeof setTimeout> | undefined,
+		current: untrack(() => undefined) as ReturnType<typeof setTimeout> | undefined
 	};
 	const scrub = { current: untrack(() => null) as { id: number; top: number } | null };
 	const id = $props.id();
@@ -171,7 +171,7 @@
 					? 'top'
 					: placement === 'top' && r.top - need < 0
 						? 'bottom'
-						: placement,
+						: placement
 			);
 			el.style.transitionDuration = instant.current ? '0ms' : '';
 			el.dataset.state = 'closed';
@@ -328,7 +328,7 @@
 	shapes: readonly (readonly [string, Record<string, string | number>])[],
 	size: number | string,
 	strokeWidth: number,
-	fill: string = 'none',
+	fill: string = 'none'
 )}<svg
 		width={size}
 		height={size}
@@ -360,7 +360,7 @@
 		'--gs-pop': `${popDuration}ms`,
 		'--gs-pop-out': `${popOut}ms`,
 		'--gs-glide': `${glideDuration}ms`,
-		'--gs-origin': origin,
+		'--gs-origin': origin
 	} as CSSProperties)}
 	onanimationend={(e) => {
 		if (e.animationName === 'gs-swap' && rootRef.current) delete rootRef.current.dataset.swap;

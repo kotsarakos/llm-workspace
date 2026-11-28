@@ -7,7 +7,10 @@
 
 <div class="llmw-field {className}">
 	{#if label}
-		<label class="llmw-field-label text-xs text-base-600 dark:text-base-400" for={forId || undefined}>
+		<label
+			class="llmw-field-label text-xs text-base-600 dark:text-base-400"
+			for={forId || undefined}
+		>
 			{label}
 		</label>
 	{/if}

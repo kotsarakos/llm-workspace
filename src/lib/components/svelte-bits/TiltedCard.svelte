@@ -116,23 +116,35 @@
 			return [0, 2, 4].map((index) => parseInt(full.slice(index, index + 2), 16));
 		}
 		const rgb = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(text);
-		if (rgb) return [rgb[1], rgb[2], rgb[3]].map((channel) => clamp(Math.round(parseFloat(channel)), 0, 255));
+		if (rgb)
+			return [rgb[1], rgb[2], rgb[3]].map((channel) =>
+				clamp(Math.round(parseFloat(channel)), 0, 255)
+			);
 		return null;
 	};
 
-	const toLength = (value: number | string | undefined) => (typeof value === 'number' ? `${value}px` : value);
+	const toLength = (value: number | string | undefined) =>
+		typeof value === 'number' ? `${value}px` : value;
 
 	const smoother = (t: number) => {
 		const x = clamp(t, 0, 1);
 		return x * x * x * (x * (x * 6 - 15) + 10);
 	};
 
-	const step = (state: Record<string, number>, key: string, target: number, omega: number, zeta: number, dt: number) => {
+	const step = (
+		state: Record<string, number>,
+		key: string,
+		target: number,
+		omega: number,
+		zeta: number,
+		dt: number
+	) => {
 		const velocity = `v${key}`;
 		const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
 		const h = dt / steps;
 		for (let index = 0; index < steps; index++) {
-			state[velocity] += (omega * omega * (target - state[key]) - 2 * zeta * omega * state[velocity]) * h;
+			state[velocity] +=
+				(omega * omega * (target - state[key]) - 2 * zeta * omega * state[velocity]) * h;
 			state[key] += state[velocity] * h;
 		}
 		const settled = Math.abs(target - state[key]) < 0.001 && Math.abs(state[velocity]) < 0.01;
@@ -150,7 +162,9 @@
 	let innerFlipped = $state(false);
 
 	const controlled = $derived(typeof flipped === 'boolean');
-	const isFlipped = $derived(Boolean(backContent) && (controlled ? Boolean(flipped) : innerFlipped));
+	const isFlipped = $derived(
+		Boolean(backContent) && (controlled ? Boolean(flipped) : innerFlipped)
+	);
 	const flippable = $derived(Boolean(backContent) && flipOnClick);
 	const interactive = $derived(flippable || Boolean(onClick));
 
@@ -209,9 +223,27 @@
 			tx: 0,
 			tyy: 0
 		};
-		const pointer = { nx: 0, ny: 0, x: 0, y: 0, inside: false, mouse: false, seen: false, vx: 0, last: 0 };
+		const pointer = {
+			nx: 0,
+			ny: 0,
+			x: 0,
+			y: 0,
+			inside: false,
+			mouse: false,
+			seen: false,
+			vx: 0,
+			last: 0
+		};
 		const press = { active: false, x: 0, y: 0, moved: false };
-		const tilt = { gamma: 0, beta: 0, baseGamma: 0, baseBeta: 0, calibrated: false, live: false, asked: false };
+		const tilt = {
+			gamma: 0,
+			beta: 0,
+			baseGamma: 0,
+			baseBeta: 0,
+			calibrated: false,
+			live: false,
+			asked: false
+		};
 		let opacity = 1;
 		let entered = true;
 		let introAt = -1;
@@ -267,27 +299,36 @@
 
 			if (!entered && introAt >= 0 && now >= introAt) entered = true;
 			const settle = entered || !s.intro || reduced;
-			busy = step(state, 'rx', settle ? -inputY * amplitude * sign : state.rx, omega, zeta, dt) || busy;
-			busy = step(state, 'ry', settle ? inputX * amplitude * sign : state.ry, omega, zeta, dt) || busy;
+			busy =
+				step(state, 'rx', settle ? -inputY * amplitude * sign : state.rx, omega, zeta, dt) || busy;
+			busy =
+				step(state, 'ry', settle ? inputX * amplitude * sign : state.ry, omega, zeta, dt) || busy;
 			busy =
 				step(
 					state,
 					'ty',
-					settle ? (s.floating && !following && !reduced ? -4 * Math.sin(time * 0.9) : 0) : state.ty,
+					settle
+						? s.floating && !following && !reduced
+							? -4 * Math.sin(time * 0.9)
+							: 0
+						: state.ty,
 					omega * 0.8,
 					0.9,
 					dt
 				) || busy;
 			busy = step(state, 'lift', lifted, omega, Math.max(zeta, 0.85), dt) || busy;
 			busy = step(state, 'flip', s.flipped ? 180 : 0, reduced ? 18 : 9.5, 0.72, dt) || busy;
-			busy = step(state, 'press', press.active && !press.moved && s.interactive ? 1 : 0, 26, 0.8, dt) || busy;
+			busy =
+				step(state, 'press', press.active && !press.moved && s.interactive ? 1 : 0, 26, 0.8, dt) ||
+				busy;
 			if (settle && opacity < 1) {
 				opacity = Math.min(1, opacity + dt / 0.45);
 				busy = true;
 			}
 
 			const active = lifted > 0 || state.lift > 0.01;
-			if (active !== figure.hasAttribute('data-active')) figure.toggleAttribute('data-active', active);
+			if (active !== figure.hasAttribute('data-active'))
+				figure.toggleAttribute('data-active', active);
 			const scale = 1 + (s.scale - 1) * state.lift - 0.02 * state.press;
 			const rx = state.rx;
 			const ry = state.ry;
@@ -326,7 +367,9 @@
 				state.tyy += (pointer.y - state.tyy) * follow;
 				if (Math.abs(pointer.x - state.tx) + Math.abs(pointer.y - state.tyy) > 0.2) busy = true;
 				pointer.vx *= Math.exp(-dt / 0.08);
-				busy = step(state, 'tip', reduced ? 0 : clamp(-pointer.vx * 0.012, -14, 14), 18, 0.62, dt) || busy;
+				busy =
+					step(state, 'tip', reduced ? 0 : clamp(-pointer.vx * 0.012, -14, 14), 18, 0.62, dt) ||
+					busy;
 				caption.style.transform = `translate3d(${state.tx.toFixed(1)}px, ${state.tyy.toFixed(1)}px, 0) rotate(${state.tip.toFixed(2)}deg)`;
 				caption.style.opacity = Math.max(0, state.shown).toFixed(3);
 			}
@@ -388,7 +431,10 @@
 				pointer.vx = 0;
 			}
 			track(event);
-			if (press.active && Math.hypot(event.clientX - press.x, event.clientY - press.y) > FLIP_THRESHOLD)
+			if (
+				press.active &&
+				Math.hypot(event.clientX - press.x, event.clientY - press.y) > FLIP_THRESHOLD
+			)
 				press.moved = true;
 			wake();
 		};
@@ -417,8 +463,10 @@
 			const s = readSettings();
 			if (!s.gyroscope || !coarse || tilt.asked) return;
 			tilt.asked = true;
-			const request = (window.DeviceOrientationEvent as unknown as OrientationRequest | undefined)?.requestPermission;
-			if (typeof request === 'function') request.call(window.DeviceOrientationEvent).catch(() => {});
+			const request = (window.DeviceOrientationEvent as unknown as OrientationRequest | undefined)
+				?.requestPermission;
+			if (typeof request === 'function')
+				request.call(window.DeviceOrientationEvent).catch(() => {});
 		};
 
 		const onDown = (event: PointerEvent) => {
@@ -488,7 +536,8 @@
 
 		const observer = new IntersectionObserver((entries) => {
 			visible = entries.some((entry) => entry.isIntersecting);
-			if (visible && !entered && introAt < 0) introAt = performance.now() + readSettings().introDelay;
+			if (visible && !entered && introAt < 0)
+				introAt = performance.now() + readSettings().introDelay;
 			wake();
 		});
 		observer.observe(figure);
@@ -528,7 +577,12 @@
 	};
 
 	const onKeyDown = (event: KeyboardEvent) => {
-		if (!interactive || event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+		if (
+			!interactive ||
+			event.target !== event.currentTarget ||
+			(event.key !== 'Enter' && event.key !== ' ')
+		)
+			return;
 		event.preventDefault();
 		if (event.repeat) return;
 		if (flippable) toggle();
@@ -538,7 +592,9 @@
 	const corner = $derived(toLength(radius));
 	const glareRgb = $derived((parseColor(glareColor) || [255, 255, 255]).join(', '));
 	const bleed = $derived(
-		Math.ceil(Math.sin((clamp(rotateAmplitude, 0, 60) * Math.PI) / 180) * 24 * Math.max(0, parallax)) + 1
+		Math.ceil(
+			Math.sin((clamp(rotateAmplitude, 0, 60) * Math.PI) / 180) * 24 * Math.max(0, parallax)
+		) + 1
 	);
 </script>
 
@@ -546,7 +602,9 @@
 <figure
 	bind:this={figureRef}
 	class="tilted-card group relative m-0 flex select-none items-center justify-center outline-none [-webkit-tap-highlight-color:transparent] [touch-action:pan-y_pinch-zoom] data-[active]:z-[2] data-[interactive]:cursor-pointer {className}"
-	style="width: {toLength(containerWidth)}; height: {toLength(containerHeight)}; perspective: {toLength(perspective)};{style ? ` ${style}` : ''}"
+	style="width: {toLength(containerWidth)}; height: {toLength(
+		containerHeight
+	)}; perspective: {toLength(perspective)};{style ? ` ${style}` : ''}"
 	data-interactive={interactive ? '' : undefined}
 	data-flipped={isFlipped ? '' : undefined}
 	tabindex={interactive ? 0 : undefined}
@@ -590,12 +648,20 @@
 				/>
 			{/if}
 			{@render children?.()}
-			<span class="pointer-events-none absolute inset-0 z-[5] mix-blend-screen" style={GLARE_STYLE} aria-hidden="true"></span>
+			<span
+				class="pointer-events-none absolute inset-0 z-[5] mix-blend-screen"
+				style={GLARE_STYLE}
+				aria-hidden="true"
+			></span>
 			<span
 				class="tilted-card__rim pointer-events-none absolute inset-0 z-[6] rounded-[inherit] shadow-[inset_0_0_0_1px_var(--tc-rim-color,rgba(255,255,255,0.08)),inset_0_1px_0_var(--tc-rim-light,rgba(255,255,255,0.12))] group-focus-visible:shadow-[inset_0_0_0_2px_rgba(255,255,255,0.7),inset_0_0_0_3px_rgba(0,0,0,0.35)]"
 				aria-hidden="true"
 			></span>
-			<span class="pointer-events-none absolute inset-0 z-[7] box-border rounded-[inherit] p-px" style={EDGE_STYLE} aria-hidden="true"></span>
+			<span
+				class="pointer-events-none absolute inset-0 z-[7] box-border rounded-[inherit] p-px"
+				style={EDGE_STYLE}
+				aria-hidden="true"
+			></span>
 		</div>
 		{#if backContent}
 			<div
@@ -603,12 +669,20 @@
 				aria-hidden={!isFlipped}
 			>
 				{@render backContent()}
-				<span class="pointer-events-none absolute inset-0 z-[5] mix-blend-screen" style={GLARE_STYLE} aria-hidden="true"></span>
+				<span
+					class="pointer-events-none absolute inset-0 z-[5] mix-blend-screen"
+					style={GLARE_STYLE}
+					aria-hidden="true"
+				></span>
 				<span
 					class="tilted-card__rim pointer-events-none absolute inset-0 z-[6] rounded-[inherit] shadow-[inset_0_0_0_1px_var(--tc-rim-color,rgba(255,255,255,0.08)),inset_0_1px_0_var(--tc-rim-light,rgba(255,255,255,0.12))] group-focus-visible:shadow-[inset_0_0_0_2px_rgba(255,255,255,0.7),inset_0_0_0_3px_rgba(0,0,0,0.35)]"
 					aria-hidden="true"
 				></span>
-				<span class="pointer-events-none absolute inset-0 z-[7] box-border rounded-[inherit] p-px" style={EDGE_STYLE} aria-hidden="true"></span>
+				<span
+					class="pointer-events-none absolute inset-0 z-[7] box-border rounded-[inherit] p-px"
+					style={EDGE_STYLE}
+					aria-hidden="true"
+				></span>
 			</div>
 		{/if}
 		{#if displayOverlayContent && overlayContent}

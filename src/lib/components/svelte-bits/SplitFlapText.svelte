@@ -86,7 +86,9 @@
 		const safe = String(phrase ?? '').slice(0, width);
 		if (align === 'right') return safe.padStart(width, ' ');
 		if (align === 'center') {
-			return safe.padStart(safe.length + Math.floor((width - safe.length) / 2), ' ').padEnd(width, ' ');
+			return safe
+				.padStart(safe.length + Math.floor((width - safe.length) / 2), ' ')
+				.padEnd(width, ' ');
 		}
 		return safe.padEnd(width, ' ');
 	};
@@ -99,7 +101,8 @@
 			tick: 0
 		}));
 
-	const sampleChar = (charset: string) => charset.charAt(Math.floor(Math.random() * charset.length)) || ' ';
+	const sampleChar = (charset: string) =>
+		charset.charAt(Math.floor(Math.random() * charset.length)) || ' ';
 
 	const buildSequence = (target: string, flips: number, charset: string) => {
 		const steps: string[] = [];
@@ -121,7 +124,12 @@
 		return list;
 	};
 
-	const cascadeStep = (index: number, width: number, order: SplitFlapOrder, randomOrder: number[] | null) => {
+	const cascadeStep = (
+		index: number,
+		width: number,
+		order: SplitFlapOrder,
+		randomOrder: number[] | null
+	) => {
 		if (order === 'right') return width - 1 - index;
 		if (order === 'center') return Math.floor(Math.abs(index - (width - 1) / 2));
 		if (order === 'random' && randomOrder) return randomOrder[index];
@@ -133,9 +141,11 @@
 	const round = (value: number) => Number(value.toFixed(3));
 
 	const getReducedMotion = () =>
-		typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+		typeof window !== 'undefined' &&
+		Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
-	const UNITLESS = /^(opacity|zIndex|fontWeight|lineHeight|flex|flexGrow|flexShrink|order|scale|aspectRatio)$/;
+	const UNITLESS =
+		/^(opacity|zIndex|fontWeight|lineHeight|flex|flexGrow|flexShrink|order|scale|aspectRatio)$/;
 
 	const css = (value: CSSProperties | undefined) =>
 		Object.entries(value ?? {})
@@ -187,7 +197,9 @@
 
 	const phrasesKey = $derived.by(() => {
 		const sourceWords = Array.isArray(words) && words.length > 0 ? words : DEFAULT_WORDS;
-		return typeof text === 'string' ? text : sourceWords.map((word) => String(word ?? '')).join('\u001f');
+		return typeof text === 'string'
+			? text
+			: sourceWords.map((word) => String(word ?? '')).join('\u001f');
 	});
 	const phrases = $derived(phrasesKey.split('\u001f'));
 
@@ -196,7 +208,9 @@
 		return Math.max(1, Math.ceil(Number(padTo) || 0), longest);
 	});
 
-	const normalizedPhrases = $derived(phrases.map((phrase) => normalizePhrase(phrase, width, align)));
+	const normalizedPhrases = $derived(
+		phrases.map((phrase) => normalizePhrase(phrase, width, align))
+	);
 
 	const timing = $derived<Timing>({
 		flipMs: Math.max(40, (Number(flipDuration) || 0.12) * 1000),
@@ -224,7 +238,13 @@
 		return () => mediaQuery.removeEventListener('change', handleChange);
 	});
 
-	const run = (list: string[], boardWidth: number, shouldLoop: boolean, withIntro: boolean, reduced: boolean) => {
+	const run = (
+		list: string[],
+		boardWidth: number,
+		shouldLoop: boolean,
+		withIntro: boolean,
+		reduced: boolean
+	) => {
 		let cancelled = false;
 		let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -266,7 +286,10 @@
 			fromPhrase = from;
 			tiles = createTiles(from);
 
-			const totalDuration = plans.reduce((max, plan) => Math.max(max, plan.start + plan.sequence.length * flipMs), 0);
+			const totalDuration = plans.reduce(
+				(max, plan) => Math.max(max, plan.start + plan.sequence.length * flipMs),
+				0
+			);
 			const startedAt = performance.now();
 
 			const tick = (now: number) => {
@@ -451,7 +474,9 @@
 		<span class={`split-flap-text__tile${tile.flipping ? ' is-flipping' : ''}`} aria-hidden="true">
 			{#key minimal ? tile.tick : 'top'}
 				<span class="split-flap-text__half split-flap-text__half--top">
-					<span class="split-flap-text__char">{toGlyph(tile.flipping ? tile.next : tile.current)}</span>
+					<span class="split-flap-text__char"
+						>{toGlyph(tile.flipping ? tile.next : tile.current)}</span
+					>
 				</span>
 			{/key}
 			{#key minimal ? tile.tick : 'bottom'}
@@ -481,7 +506,8 @@
 <style>
 	.split-flap-text {
 		gap: var(--split-flap-gap, 6px);
-		font-family: 'SFMono-Regular', 'Roboto Mono', 'Cascadia Code', 'Liberation Mono', Menlo, monospace;
+		font-family:
+			'SFMono-Regular', 'Roboto Mono', 'Cascadia Code', 'Liberation Mono', Menlo, monospace;
 		font-size: var(--split-flap-font-size, 52px);
 		font-weight: 760;
 		line-height: 1;
@@ -554,7 +580,8 @@
 		height: 50%;
 		overflow: hidden;
 		background:
-			linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 34%), var(--split-flap-tile-color, #111827);
+			linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 34%),
+			var(--split-flap-tile-color, #111827);
 		backface-visibility: hidden;
 	}
 
@@ -662,11 +689,15 @@
 		background: none;
 		box-shadow: none;
 		-webkit-mask:
-			linear-gradient(#000 0 0) top / 100% calc(50% - var(--split-flap-split, 0.045em) / 2) no-repeat,
-			linear-gradient(#000 0 0) bottom / 100% calc(50% - var(--split-flap-split, 0.045em) / 2) no-repeat;
+			linear-gradient(#000 0 0) top / 100% calc(50% - var(--split-flap-split, 0.045em) / 2)
+				no-repeat,
+			linear-gradient(#000 0 0) bottom / 100% calc(50% - var(--split-flap-split, 0.045em) / 2)
+				no-repeat;
 		mask:
-			linear-gradient(#000 0 0) top / 100% calc(50% - var(--split-flap-split, 0.045em) / 2) no-repeat,
-			linear-gradient(#000 0 0) bottom / 100% calc(50% - var(--split-flap-split, 0.045em) / 2) no-repeat;
+			linear-gradient(#000 0 0) top / 100% calc(50% - var(--split-flap-split, 0.045em) / 2)
+				no-repeat,
+			linear-gradient(#000 0 0) bottom / 100% calc(50% - var(--split-flap-split, 0.045em) / 2)
+				no-repeat;
 	}
 
 	.split-flap-text--minimal .split-flap-text__tile::before,

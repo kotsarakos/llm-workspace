@@ -8,7 +8,14 @@
 
 	type Rgb = [number, number, number];
 
-	type Segment = { length: number; x: number; y: number; dx: number; dy: number; angle: number | null };
+	type Segment = {
+		length: number;
+		x: number;
+		y: number;
+		dx: number;
+		dy: number;
+		angle: number | null;
+	};
 
 	type Shape = { r: number; segments: Segment[]; total: number };
 
@@ -16,7 +23,16 @@
 
 	type Pulse = { origin: number; age: number };
 
-	type Mote = { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; seed: number };
+	type Mote = {
+		x: number;
+		y: number;
+		vx: number;
+		vy: number;
+		age: number;
+		life: number;
+		size: number;
+		seed: number;
+	};
 
 	type Settings = {
 		light: boolean;
@@ -134,13 +150,17 @@
 		let best = Infinity;
 		let found = 0;
 		let offset = 0;
-		shape.segments.forEach(segment => {
+		shape.segments.forEach((segment) => {
 			if (segment.length > 0) {
 				let s = 0;
 				let x = 0;
 				let y = 0;
 				if (segment.angle === null) {
-					s = clamp((px - segment.x) * segment.dx + (py - segment.y) * segment.dy, 0, segment.length);
+					s = clamp(
+						(px - segment.x) * segment.dx + (py - segment.y) * segment.dy,
+						0,
+						segment.length
+					);
 					x = segment.x + segment.dx * s;
 					y = segment.y + segment.dy * s;
 				} else {
@@ -164,7 +184,8 @@
 	const ROOT =
 		"relative isolate m-0 inline-flex items-center justify-center gap-2 rounded-[var(--star-border-radius)] border-0 px-6 py-3.5 font-medium leading-tight no-underline [background:var(--star-border-surface)] text-[color:var(--star-border-text)] [-webkit-tap-highlight-color:transparent] before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:shadow-[inset_0_0_0_var(--star-border-thickness)_var(--star-border-track)] before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[color:var(--star-border-track)] disabled:cursor-not-allowed disabled:opacity-50";
 
-	const LIGHT = 'pointer-events-none absolute top-[-48px] left-[-48px] -z-1 h-[calc(100%+96px)] w-[calc(100%+96px)]';
+	const LIGHT =
+		'pointer-events-none absolute top-[-48px] left-[-48px] -z-1 h-[calc(100%+96px)] w-[calc(100%+96px)]';
 </script>
 
 <script lang="ts">
@@ -315,7 +336,14 @@
 				s.radius - s.thickness / 2
 			);
 
-		const stroke = (x1: number, y1: number, x2: number, y2: number, width: number, style: string | CanvasGradient) => {
+		const stroke = (
+			x1: number,
+			y1: number,
+			x2: number,
+			y2: number,
+			width: number,
+			style: string | CanvasGradient
+		) => {
 			ctx.lineWidth = width;
 			ctx.strokeStyle = style;
 			ctx.beginPath();
@@ -345,7 +373,14 @@
 				let tone = mix(colors.tail, colors.head, u);
 				if (!s.light) tone = mix(tone, WHITE, u ** 6 * 0.65);
 				ctx.lineCap = tip && i === 1 ? 'round' : 'butt';
-				stroke(px, py, point.x, point.y, 2 + 6 * s.glow, rgba(tone, fade * (s.light ? 0.1 : 0.2) * s.glow));
+				stroke(
+					px,
+					py,
+					point.x,
+					point.y,
+					2 + 6 * s.glow,
+					rgba(tone, fade * (s.light ? 0.1 : 0.2) * s.glow)
+				);
 				stroke(px, py, point.x, point.y, s.thickness, rgba(tone, fade));
 				px = point.x;
 				py = point.y;
@@ -369,7 +404,10 @@
 			const size = (1 + s.thickness * 0.6) * (s.light ? 0.85 : 1);
 			const core = ctx.createRadialGradient(x, y, 0, x, y, size * 2.2);
 			core.addColorStop(0, rgba(s.light ? tone : WHITE, intensity));
-			core.addColorStop(s.light ? 0.3 : 0.4, rgba(s.light ? tone : mix(tone, WHITE, 0.5), intensity * 0.9));
+			core.addColorStop(
+				s.light ? 0.3 : 0.4,
+				rgba(s.light ? tone : mix(tone, WHITE, 0.5), intensity * 0.9)
+			);
 			core.addColorStop(s.light ? 0.55 : 1, rgba(tone, s.light ? intensity * 0.12 : 0));
 			core.addColorStop(1, rgba(tone, 0));
 			ctx.fillStyle = core;
@@ -408,7 +446,10 @@
 		};
 
 		const draw = (base: Settings, shape: Shape) => {
-			const s = state.boost > 0.001 ? { ...base, glow: Math.min(1.5, base.glow + 0.4 * state.boost) } : base;
+			const s =
+				state.boost > 0.001
+					? { ...base, glow: Math.min(1.5, base.glow + 0.4 * state.boost) }
+					: base;
 			ctx.setTransform(1, 0, 0, 1, 0, 0);
 			ctx.clearRect(0, 0, canvas.width, canvas.height);
 			if (state.width < 2 || state.height < 2) return;
@@ -425,7 +466,9 @@
 			const length = Math.min(speed * span, spacing * 0.92, total * 0.6);
 			const intensity = state.reveal * (1 + 0.4 * state.boost + 0.6 * state.flash);
 
-			const ring = state.flash * (s.light ? 0.18 : 0.32) + state.boost * state.reveal * (s.light ? 0.07 : 0.12);
+			const ring =
+				state.flash * (s.light ? 0.18 : 0.32) +
+				state.boost * state.reveal * (s.light ? 0.07 : 0.12);
 			if (ring > 0.005) {
 				ctx.lineWidth = s.thickness + 2 * s.glow;
 				ctx.strokeStyle = rgba(colors.head, ring);
@@ -440,7 +483,8 @@
 				ctx.stroke();
 			}
 
-			const still = clamp(1 - speed / Math.max(1, (total / s.duration) * 0.6), 0, 1) * Math.min(1, intensity);
+			const still =
+				clamp(1 - speed / Math.max(1, (total / s.duration) * 0.6), 0, 1) * Math.min(1, intensity);
 			const rest = (10 + 14 * s.glow + s.thickness * 2) * still;
 			for (let i = 0; i < s.stars; i++) {
 				const head = state.phase + i * spacing;
@@ -451,12 +495,12 @@
 				}
 			}
 
-			pulses.forEach(pulse => {
+			pulses.forEach((pulse) => {
 				const progress = pulse.age / 0.65;
 				const fade = (1 - progress) ** 2;
 				const travel = (total / 2) * (1 - (1 - Math.min(1, pulse.age / 0.5)) ** 2);
 				const tail = Math.min(travel, total * 0.16);
-				[1, -1].forEach(way => {
+				[1, -1].forEach((way) => {
 					const front = pulse.origin + way * travel;
 					drawTrail(s, shape, front, tail, way, fade);
 					pointAt(shape, front, point);
@@ -466,11 +510,12 @@
 
 			for (let i = 0; i < s.stars; i++) {
 				pointAt(shape, state.phase + i * spacing, point);
-				const twinkle = 0.82 + 0.18 * Math.sin(state.time * 6.1 + i * 2.3) * Math.sin(state.time * 2.7 + i);
+				const twinkle =
+					0.82 + 0.18 * Math.sin(state.time * 6.1 + i * 2.3) * Math.sin(state.time * 2.7 + i);
 				drawHead(s, point.x, point.y, Math.min(1.3, intensity), twinkle);
 			}
 
-			dust.forEach(mote => {
+			dust.forEach((mote) => {
 				const left = 1 - mote.age / mote.life;
 				const shimmer = 0.45 + 0.55 * Math.sin(state.time * 20 + mote.seed);
 				const alpha = left * shimmer * state.reveal * (s.light ? 0.35 : 0.9);
@@ -508,9 +553,13 @@
 			const cruise = reduce ? 0 : (s.direction * total) / s.duration;
 
 			const revealTarget = s.hover === 'reveal' && !engaged ? 0 : 1;
-			state.reveal += (revealTarget - state.reveal) * (1 - Math.exp(-dt / (revealTarget > state.reveal ? 0.16 : 0.45)));
+			state.reveal +=
+				(revealTarget - state.reveal) *
+				(1 - Math.exp(-dt / (revealTarget > state.reveal ? 0.16 : 0.45)));
 			const boostTarget = s.hover === 'brighten' && engaged ? 1 : 0;
-			state.boost += (boostTarget - state.boost) * (1 - Math.exp(-dt / (boostTarget > state.boost ? 0.18 : 0.5)));
+			state.boost +=
+				(boostTarget - state.boost) *
+				(1 - Math.exp(-dt / (boostTarget > state.boost ? 0.18 : 0.5)));
 			state.flash *= Math.exp(-dt / 0.22);
 
 			state.velocity += (cruise - state.velocity) * (1 - Math.exp(-dt / 0.45));
@@ -557,7 +606,8 @@
 				dust.length > 0;
 			const moving = Math.abs(state.motion) > 0.05 || cruise !== 0 || state.lap >= 0;
 			const showing = state.reveal > 0.002 || revealTarget > 0;
-			if (state.visible && (settling || (moving && showing) || state.hovered)) raf = requestAnimationFrame(frame);
+			if (state.visible && (settling || (moving && showing) || state.hovered))
+				raf = requestAnimationFrame(frame);
 		};
 
 		const wake = () => {
@@ -577,7 +627,11 @@
 			[state.pointerX, state.pointerY] = local(event);
 			state.hovered = true;
 			if (s.hover === 'reveal' && state.reveal < 0.15) {
-				state.phase = project(shapeFor(s), state.pointerX - s.thickness / 2, state.pointerY - s.thickness / 2);
+				state.phase = project(
+					shapeFor(s),
+					state.pointerX - s.thickness / 2,
+					state.pointerY - s.thickness / 2
+				);
 				state.velocity = 0;
 			}
 			if (s.hover === 'lap' && state.lap < 0 && !reduce) state.lap = 0;
@@ -615,8 +669,8 @@
 
 		const resizeObserver = new ResizeObserver(measure);
 		resizeObserver.observe(root);
-		const visibility = new IntersectionObserver(entries => {
-			state.visible = entries.some(entry => entry.isIntersecting);
+		const visibility = new IntersectionObserver((entries) => {
+			state.visible = entries.some((entry) => entry.isIntersecting);
 			if (state.visible) wake();
 		});
 		visibility.observe(root);
@@ -627,7 +681,6 @@
 		root.addEventListener('focus', onFocus);
 		root.addEventListener('blur', onBlur);
 		measure();
-
 
 		return () => {
 			alive = false;

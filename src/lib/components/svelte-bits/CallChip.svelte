@@ -11,9 +11,9 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '0',
-			},
-		],
+				key: '0'
+			}
+		]
 	];
 	const Search01Icon: readonly (readonly [string, Record<string, string | number>])[] = [
 		[
@@ -24,8 +24,8 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '0',
-			},
+				key: '0'
+			}
 		],
 		[
 			'path',
@@ -35,9 +35,9 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '1',
-			},
-		],
+				key: '1'
+			}
+		]
 	];
 	const RefreshIcon: readonly (readonly [string, Record<string, string | number>])[] = [
 		[
@@ -48,9 +48,9 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '0',
-			},
-		],
+				key: '0'
+			}
+		]
 	];
 	const PencilEdit01Icon: readonly (readonly [string, Record<string, string | number>])[] = [
 		[
@@ -61,8 +61,8 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '0',
-			},
+				key: '0'
+			}
 		],
 		[
 			'path',
@@ -71,9 +71,9 @@
 				stroke: 'currentColor',
 				'stroke-linecap': 'round',
 				'stroke-width': '1.5',
-				key: '1',
-			},
-		],
+				key: '1'
+			}
+		]
 	];
 	const File02Icon: readonly (readonly [string, Record<string, string | number>])[] = [
 		[
@@ -84,8 +84,8 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '0',
-			},
+				key: '0'
+			}
 		],
 		[
 			'path',
@@ -95,8 +95,8 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '1',
-			},
+				key: '1'
+			}
 		],
 		[
 			'path',
@@ -106,9 +106,9 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '2',
-			},
-		],
+				key: '2'
+			}
+		]
 	];
 	const CommandLineIcon: readonly (readonly [string, Record<string, string | number>])[] = [
 		[
@@ -119,8 +119,8 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '0',
-			},
+				key: '0'
+			}
 		],
 		[
 			'path',
@@ -130,8 +130,8 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '1',
-			},
+				key: '1'
+			}
 		],
 		[
 			'path',
@@ -141,9 +141,9 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '2',
-			},
-		],
+				key: '2'
+			}
+		]
 	];
 	export type CallChipStatus = 'idle' | 'running' | 'done' | 'error';
 	export type CallChipIcon = 'terminal' | 'file' | 'search' | 'edit';
@@ -175,13 +175,13 @@
 		terminal: CommandLineIcon,
 		file: File02Icon,
 		search: Search01Icon,
-		edit: PencilEdit01Icon,
+		edit: PencilEdit01Icon
 	};
 	const WORDS: Record<CallChipStatus, string> = {
 		running: 'running',
 		done: 'done',
 		error: 'failed',
-		idle: 'queued',
+		idle: 'queued'
 	};
 	const fmt = (ms: number) => (ms < 10000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
 	const reduceMotion = () =>
@@ -230,7 +230,7 @@
 		showTimer = true,
 		onRetry,
 		className = '',
-		style,
+		style
 	}: CallChipProps = $props();
 	const rootRef = { current: untrack(() => null) as HTMLSpanElement | null };
 	const fillRef = { current: untrack(() => null) as HTMLSpanElement | null };
@@ -259,7 +259,7 @@
 		current: untrack(() => ({ cur: glyphOf(status), prev: null })) as {
 			cur: Glyph;
 			prev: Glyph | null;
-		},
+		}
 	});
 	$effect.pre(() => {
 		if (glyphOf(status) !== roll.current.cur)
@@ -291,9 +291,9 @@
 				shakeAnim.current = rootRef.current.animate(
 					SHAKE.map((k) => ({
 						transform: `translateX(${k * shake}px)`,
-						easing: 'cubic-bezier(0.77, 0, 0.175, 1)',
+						easing: 'cubic-bezier(0.77, 0, 0.175, 1)'
 					})),
-					{ duration: 450, composite: 'add' },
+					{ duration: 450, composite: 'add' }
 				);
 			}
 		} else setFraction(0, true);
@@ -365,7 +365,7 @@
 	const glyphState = (g: Glyph) =>
 		g === roll.current.cur ? 'in' : g === roll.current.prev ? 'out' : undefined;
 	const toolIcon = $derived(
-		typeof icon === 'string' ? (ICONS[icon as CallChipIcon] ?? ICONS.terminal) : null,
+		typeof icon === 'string' ? (ICONS[icon as CallChipIcon] ?? ICONS.terminal) : null
 	);
 	const iconSize = $derived(font + 2);
 </script>
@@ -373,7 +373,7 @@
 {#snippet iconSvg(
 	shapes: readonly (readonly [string, Record<string, string | number>])[],
 	size: number,
-	strokeWidth: number,
+	strokeWidth: number
 )}<svg
 		width={size}
 		height={size}
@@ -408,7 +408,7 @@
 		'--cc-error': errorColor,
 		'--cc-wash-pct': `${washOpacity * 100}%`,
 		'--cc-expected': `${expectedMs}ms`,
-		...style,
+		...style
 	} as CSSProperties)}
 >
 	<span
@@ -427,8 +427,8 @@
 			{#if toolIcon}{@render iconSvg(
 					toolIcon,
 					iconSize,
-					1.8,
-				)}{:else}{#if typeof icon === 'function'}{@render icon()}{:else}{icon ?? ''}{/if}{/if}
+					1.8
+				)}{:else if typeof icon === 'function'}{@render icon()}{:else}{icon ?? ''}{/if}
 		</span>
 		<span
 			class="absolute inset-0 grid place-items-center opacity-0 blur-[3px] [transform:translateY(70%)] data-[state=in]:opacity-100 data-[state=in]:blur-none data-[state=in]:[transform:none] data-[state=in]:[transition:opacity_240ms_cubic-bezier(0.23,1,0.32,1),transform_240ms_cubic-bezier(0.23,1,0.32,1),filter_240ms_cubic-bezier(0.23,1,0.32,1)] data-[state=out]:[transform:translateY(-70%)] data-[state=out]:[transition:opacity_160ms_cubic-bezier(0.23,1,0.32,1),transform_160ms_cubic-bezier(0.23,1,0.32,1),filter_160ms_cubic-bezier(0.23,1,0.32,1)] group-data-[status=done]:data-[state=in]:[color:var(--cc-done)] group-data-[status=error]:data-[state=in]:[color:var(--cc-error)] motion-reduce:[transform:none]! motion-reduce:[filter:none]! group-not-data-[mounted]:transition-none!"

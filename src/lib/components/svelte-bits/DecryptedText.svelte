@@ -53,12 +53,14 @@
 	const FADE_FLOOR = 0.16;
 	const FADE_PEAK = 0.62;
 	const FADE_LEAD = 6;
-	const SETTLE = 'color 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1)';
+	const SETTLE =
+		'color 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1)';
 
 	const isSpace = (char: string) => /\s/.test(char);
 
 	const prefersReducedMotion = () =>
-		typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+		typeof window !== 'undefined' &&
+		(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 
 	const glyphWidths = new Map<string, Map<string, number>>();
 	let measureContext: CanvasRenderingContext2D | null = null;
@@ -89,8 +91,14 @@
 	};
 
 	const flipFrames = (angle: number, opacity: number): Keyframe[] => [
-		{ transform: `perspective(4em) translateZ(-0.42em) rotateX(${angle}deg) translateZ(0.42em)`, opacity },
-		{ transform: 'perspective(4em) translateZ(-0.42em) rotateX(0deg) translateZ(0.42em)', opacity: 1 }
+		{
+			transform: `perspective(4em) translateZ(-0.42em) rotateX(${angle}deg) translateZ(0.42em)`,
+			opacity
+		},
+		{
+			transform: 'perspective(4em) translateZ(-0.42em) rotateX(0deg) translateZ(0.42em)',
+			opacity: 1
+		}
 	];
 </script>
 
@@ -135,7 +143,8 @@
 	const step = $derived(Math.max(16, speed));
 
 	const initialFrame = (): Frame => {
-		const startsHidden = animateOn === 'click' || animateOn === 'view' || animateOn === 'inViewHover';
+		const startsHidden =
+			animateOn === 'click' || animateOn === 'view' || animateOn === 'inViewHover';
 		const list = Array.from(String(text ?? ''));
 		const letters = list.filter((char) => !isSpace(char));
 		const source = useOriginalCharsOnly ? Array.from(new Set(letters)) : Array.from(characters);
@@ -166,7 +175,9 @@
 	let hold: ReturnType<typeof setTimeout> | undefined;
 	let pending: (() => void) | null = null;
 	let visible = true;
-	let target = untrack(() => !(animateOn === 'click' || animateOn === 'view' || animateOn === 'inViewHover'));
+	let target = untrack(
+		() => !(animateOn === 'click' || animateOn === 'view' || animateOn === 'inViewHover')
+	);
 	let played = false;
 	let fontMetrics: FontMetrics | null = null;
 	let previousFrame: Frame = untrack(() => frame);
@@ -211,8 +222,10 @@
 
 	const paint = () => {
 		const glyphs = pool;
-		const ranks = run?.forward && sequential ? new Map(run.queue.map((index, rank) => [index, rank])) : null;
-		const ramp = run?.forward && !sequential ? Math.min(1, run.iteration / Math.max(1, maxIterations)) : 0;
+		const ranks =
+			run?.forward && sequential ? new Map(run.queue.map((index, rank) => [index, rank])) : null;
+		const ramp =
+			run?.forward && !sequential ? Math.min(1, run.iteration / Math.max(1, maxIterations)) : 0;
 		const next: Frame = { shown: [], revealed: [], tint: [], dim: [], squeeze: [] };
 
 		chars.forEach((char, index) => {
@@ -248,7 +261,9 @@
 		const previous = frame;
 		frame = {
 			...previous,
-			squeeze: previous.shown.map((glyph, index) => (previous.revealed[index] ? 1 : fit(index, glyph)))
+			squeeze: previous.shown.map((glyph, index) =>
+				previous.revealed[index] ? 1 : fit(index, glyph)
+			)
 		};
 	};
 
@@ -323,7 +338,8 @@
 			const center = centers[index];
 			if (box && center && pointer) {
 				const distance =
-					Math.hypot(box.left + center.x - pointer.x, box.top + center.y - pointer.y) / Math.max(1, hoverRadius);
+					Math.hypot(box.left + center.x - pointer.x, box.top + center.y - pointer.y) /
+					Math.max(1, hoverRadius);
 				if (distance < 1) goal = 1 - distance * distance * (3 - 2 * distance);
 			}
 			const value = Math.max((heat[index] || 0) - cool, goal);
@@ -402,7 +418,8 @@
 			stopRun();
 			played = false;
 			const hidden =
-				mode === 'click' || ((mode === 'view' || mode === 'inViewHover') && !prefersReducedMotion());
+				mode === 'click' ||
+				((mode === 'view' || mode === 'inViewHover') && !prefersReducedMotion());
 			target = !hidden;
 			mask = list.map((char) => !hidden || isSpace(char));
 			heat = list.map(() => 0);
@@ -483,7 +500,8 @@
 		untrack(() => {
 			const previous = previousFrame;
 			previousFrame = current;
-			if (effectMode !== 'flip' || previous.shown === current.shown || prefersReducedMotion()) return;
+			if (effectMode !== 'flip' || previous.shown === current.shown || prefersReducedMotion())
+				return;
 			current.revealed.forEach((revealed, index) => {
 				const node = cells[index];
 				if (!node || typeof node.animate !== 'function' || isSpace(chars[index] ?? ' ')) return;
@@ -573,13 +591,19 @@
 	};
 
 	const cellClass = (revealed: boolean) =>
-		[revealed && !flipping ? '' : 'relative inline-block', revealed ? className : encryptedClassName]
+		[
+			revealed && !flipping ? '' : 'relative inline-block',
+			revealed ? className : encryptedClassName
+		]
 			.filter(Boolean)
 			.join(' ') || undefined;
 
 	const cellStyle = (index: number, revealed: boolean) => {
 		const style: string[] = [];
-		if (settles) style.push(`transition: ${revealed ? SETTLE : `color 0.12s linear, opacity ${step}ms linear`}`);
+		if (settles)
+			style.push(
+				`transition: ${revealed ? SETTLE : `color 0.12s linear, opacity ${step}ms linear`}`
+			);
 		if (tinted && !revealed) {
 			const amount = Math.round((frame.tint[index] ?? 1) * 100);
 			style.push(
@@ -600,10 +624,11 @@
 	onmouseleave={hoverable ? handleMouseLeave : undefined}
 	onclick={!hoverable && animateOn === 'click' ? handleClick : undefined}
 	{...rest}
-><span class="sr-only">{chars.join('')}</span><span aria-hidden="true"
+	><span class="sr-only">{chars.join('')}</span><span aria-hidden="true"
 		>{#each groups as group, groupIndex (typeof group === 'string' ? `s${groupIndex}` : group.key)}{#if typeof group === 'string'}{group}{:else}<span
 					class="whitespace-nowrap"
-					>{#each group.letters as index (index)}{@const revealed = frame.revealed[index] ?? true}<span
+					>{#each group.letters as index (index)}{@const revealed =
+							frame.revealed[index] ?? true}<span
 							{@attach cell(index)}
 							class={cellClass(revealed)}
 							style={cellStyle(index, revealed)}

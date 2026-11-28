@@ -77,7 +77,15 @@
 		};
 	}
 
-	const GRADIENT_POSITIONS = ['80% 55%', '69% 34%', '8% 6%', '41% 38%', '86% 85%', '82% 18%', '51% 4%'];
+	const GRADIENT_POSITIONS = [
+		'80% 55%',
+		'69% 34%',
+		'8% 6%',
+		'41% 38%',
+		'86% 85%',
+		'82% 18%',
+		'51% 4%'
+	];
 	const COLOR_MAP = [0, 1, 2, 0, 1, 2, 1];
 
 	function buildMeshGradients(colors: string[]): string[] {
@@ -309,7 +317,8 @@
 		style:mask-image={fillMask}
 		style:-webkit-mask-image={fillMask}
 		style:mask-composite="subtract, add, add, add, add, add"
-		style:-webkit-mask-composite="source-out, source-over, source-over, source-over, source-over, source-over"
+		style:-webkit-mask-composite="source-out, source-over, source-over, source-over, source-over,
+		source-over"
 		style:opacity={borderOpacity * fillOpacity}
 		style:mix-blend-mode={lightSurface ? 'normal' : 'soft-light'}
 		style:transition

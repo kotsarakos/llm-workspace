@@ -62,7 +62,9 @@
 	let root: HTMLSpanElement | null = $state(null);
 	let wakeFn: (() => void) | null = null;
 
-	const palette = $derived(colors.length > 1 ? colors : [colors[0] ?? '#ffffff', colors[0] ?? '#ffffff']);
+	const palette = $derived(
+		colors.length > 1 ? colors : [colors[0] ?? '#ffffff', colors[0] ?? '#ffffff']
+	);
 	const resolvedAngle = $derived(direction ? (ANGLES[direction] ?? angle) : angle);
 
 	const settings: Settings = $derived({
@@ -93,7 +95,18 @@
 		if (!el) return;
 
 		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-		const state = { time: 0, inside: false, visible: true, x: 0.5, y: 0.5, px: 0.5, py: 0.5, vx: 0, vy: 0, pull: 0 };
+		const state = {
+			time: 0,
+			inside: false,
+			visible: true,
+			x: 0.5,
+			y: 0.5,
+			px: 0.5,
+			py: 0.5,
+			vx: 0,
+			vy: 0,
+			pull: 0
+		};
 		let raf = 0;
 		let last = 0;
 		let alive = true;
@@ -133,7 +146,9 @@
 					offset = (cycle % 1) * period;
 				}
 				offset += (state.px - 0.5) * period * 0.5 * state.pull;
-				const stops = loop.map((color, i) => `${color} ${((i / (loop.length - 1)) * period - offset).toFixed(2)}%`);
+				const stops = loop.map(
+					(color, i) => `${color} ${((i / (loop.length - 1)) * period - offset).toFixed(2)}%`
+				);
 				image = `repeating-linear-gradient(${s.angle}deg, ${stops.join(', ')})`;
 			}
 			el.style.setProperty('--gt-gradient', image);
@@ -155,7 +170,8 @@
 			state.px += state.vx * dt;
 			state.py += state.vy * dt;
 			paint();
-			const settling = Math.abs(state.pull - target) > 0.001 || Math.abs(state.vx) + Math.abs(state.vy) > 0.001;
+			const settling =
+				Math.abs(state.pull - target) > 0.001 || Math.abs(state.vx) + Math.abs(state.vy) > 0.001;
 			if (!state.visible || (paused && !settling)) return;
 			raf = requestAnimationFrame(tick);
 		};

@@ -537,37 +537,37 @@
 			glow={0.6}
 			duration={450}
 		>
-		<div
-			class=" relative text-base-700 dark:text-base-100 bg-transparent h-screen max-h-[100dvh] overflow-auto flex flex-row justify-end"
-		>
-			{#if !['user', 'admin'].includes($user?.role)}
-				<AccountPending />
-			{:else}
-				<Sidebar />
-
-				{#if loaded}
-					<main class="contents">
-						<div id="main-content" tabindex="-1" class="sr-only left-0 top-0"></div>
-						{#if routeHasTabs || usePageTabs}
-							<Chat
-								initialPage={usePageTabs
-									? $page.url.pathname + $page.url.search + $page.url.hash
-									: ''}
-							/>
-						{/if}
-						{#if !usePageTabs}<slot />{/if}
-					</main>
+			<div
+				class=" relative text-base-700 dark:text-base-100 bg-transparent h-screen max-h-[100dvh] overflow-auto flex flex-row justify-end"
+			>
+				{#if !['user', 'admin'].includes($user?.role)}
+					<AccountPending />
 				{:else}
-					<div
-						class="w-full flex-1 h-full flex items-center justify-center {$showSidebar
-							? '  md:max-w-[calc(100%-var(--sidebar-width))]'
-							: ' '}"
-					>
-						<Spinner className="size-5" />
-					</div>
+					<Sidebar />
+
+					{#if loaded}
+						<main class="contents">
+							<div id="main-content" tabindex="-1" class="sr-only left-0 top-0"></div>
+							{#if routeHasTabs || usePageTabs}
+								<Chat
+									initialPage={usePageTabs
+										? $page.url.pathname + $page.url.search + $page.url.hash
+										: ''}
+								/>
+							{/if}
+							{#if !usePageTabs}<slot />{/if}
+						</main>
+					{:else}
+						<div
+							class="w-full flex-1 h-full flex items-center justify-center {$showSidebar
+								? '  md:max-w-[calc(100%-var(--sidebar-width))]'
+								: ' '}"
+						>
+							<Spinner className="size-5" />
+						</div>
+					{/if}
 				{/if}
-			{/if}
-		</div>
+			</div>
 		</ClickSpark>
 	</div>
 {/if}

@@ -74,7 +74,8 @@
 
 	const ROOT =
 		'relative inline-flex items-baseline leading-none whitespace-nowrap [direction:ltr] [unicode-bidi:isolate]';
-	const SR = 'absolute -m-px h-px w-px overflow-hidden border-0 p-0 whitespace-nowrap [clip-path:inset(50%)]';
+	const SR =
+		'absolute -m-px h-px w-px overflow-hidden border-0 p-0 whitespace-nowrap [clip-path:inset(50%)]';
 	const ROW = 'mx-[calc(var(--counter-gap,0px)/-2)] inline-flex items-baseline select-none';
 	const AFFIX =
 		'mx-[calc(var(--counter-gap,0px)/2*var(--counter-shown,1))] opacity-[var(--counter-shown,1)] whitespace-pre';
@@ -99,7 +100,8 @@
 		'linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0.0355) calc(var(--counter-fade, 0em) * 0.1667), rgba(0, 0, 0, 0.2099) calc(var(--counter-fade, 0em) * 0.3333), rgba(0, 0, 0, 0.5) calc(var(--counter-fade, 0em) * 0.5), rgba(0, 0, 0, 0.7901) calc(var(--counter-fade, 0em) * 0.6667), rgba(0, 0, 0, 0.9645) calc(var(--counter-fade, 0em) * 0.8333), #000 var(--counter-fade, 0em), #000 calc(100% - var(--counter-fade, 0em)), rgba(0, 0, 0, 0.9645) calc(100% - var(--counter-fade, 0em) * 0.8333), rgba(0, 0, 0, 0.7901) calc(100% - var(--counter-fade, 0em) * 0.6667), rgba(0, 0, 0, 0.5) calc(100% - var(--counter-fade, 0em) * 0.5), rgba(0, 0, 0, 0.2099) calc(100% - var(--counter-fade, 0em) * 0.3333), rgba(0, 0, 0, 0.0355) calc(100% - var(--counter-fade, 0em) * 0.1667), rgba(0, 0, 0, 0) 100%)';
 	const WINDOW_STYLE = `mask-image: ${MASK}; -webkit-mask-image: ${MASK};`;
 
-	const UNITLESS = /^(opacity|zIndex|fontWeight|lineHeight|flex|flexGrow|flexShrink|order|scale|aspectRatio)$/;
+	const UNITLESS =
+		/^(opacity|zIndex|fontWeight|lineHeight|flex|flexGrow|flexShrink|order|scale|aspectRatio)$/;
 
 	const css = (value: CounterStyle | undefined) => {
 		if (!value) return '';
@@ -107,7 +109,9 @@
 		return Object.entries(value)
 			.filter(([, v]) => v !== undefined && v !== null && v !== '')
 			.map(([key, v]) => {
-				const name = key.startsWith('--') ? key : key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
+				const name = key.startsWith('--')
+					? key
+					: key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
 				return `${name}: ${typeof v === 'number' && !UNITLESS.test(key) ? `${v}px` : v}`;
 			})
 			.join('; ');
@@ -120,7 +124,8 @@
 	const wrap = (offset: number) => mod(offset + 5, 10) - 5;
 
 	const prefersReduced = () =>
-		typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+		typeof window !== 'undefined' &&
+		(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 
 	const stepBetween = (from: number, to: number, direction: string) => {
 		const up = mod(to - from, 10);
@@ -139,7 +144,10 @@
 
 	const digitsFor = (formatter: Intl.NumberFormat) => {
 		const { locale, numberingSystem } = formatter.resolvedOptions();
-		const plain = createFormatter(locale, { numberingSystem, useGrouping: false } as Intl.NumberFormatOptions);
+		const plain = createFormatter(locale, {
+			numberingSystem,
+			useGrouping: false
+		} as Intl.NumberFormatOptions);
 		return Array.from({ length: 10 }, (_, digit) => plain.format(digit));
 	};
 
@@ -170,7 +178,13 @@
 					}
 				});
 			} else if (part.type === 'group') {
-				slots.push({ key: `g${place}`, kind: 'symbol', digit: 0, text: part.value, rank: 1 - 2 * place });
+				slots.push({
+					key: `g${place}`,
+					kind: 'symbol',
+					digit: 0,
+					text: part.value,
+					rank: 1 - 2 * place
+				});
 			} else if (part.type === 'decimal') {
 				slots.push({ key: 'd', kind: 'symbol', digit: 0, text: part.value, rank: 0.5 });
 			} else {
@@ -245,7 +259,9 @@
 	const uid = $props.id();
 	const blurId = uid.replace(/[^a-zA-Z0-9_-]/g, '');
 
-	const amount = $derived(typeof value === 'number' ? (Object.is(value, -0) ? 0 : value) : Number(value));
+	const amount = $derived(
+		typeof value === 'number' ? (Object.is(value, -0) ? 0 : value) : Number(value)
+	);
 	const formatKey = $derived(JSON.stringify(format ?? {}));
 
 	const formatter = $derived.by(() => {
@@ -372,10 +388,13 @@
 					const steps = Math.ceil(left * 240);
 					const dt = left / steps;
 					for (let i = 0; i < steps; i++) {
-						item.vel += (-omega * omega * (item.pos - item.target) - 2 * zeta * omega * item.vel) * dt;
+						item.vel +=
+							(-omega * omega * (item.pos - item.target) - 2 * zeta * omega * item.vel) * dt;
 						item.pos += item.vel * dt;
 						item.shownVel +=
-							(-presence * presence * (item.shown - item.shownTarget) - 2 * presence * item.shownVel) * dt;
+							(-presence * presence * (item.shown - item.shownTarget) -
+								2 * presence * item.shownVel) *
+							dt;
 						item.shown += item.shownVel * dt;
 					}
 				}
@@ -416,7 +435,9 @@
 		const e = engine;
 		const s = settings();
 		if (!e.ready) {
-			next.forEach((slot) => e.items.set(slot.key, makeItem(slot, slot.kind === 'digit' ? slot.digit : 0, 1)));
+			next.forEach((slot) =>
+				e.items.set(slot.key, makeItem(slot, slot.kind === 'digit' ? slot.digit : 0, 1))
+			);
 			e.ready = true;
 			e.value = amount;
 			return;
@@ -579,13 +600,21 @@
 	$effect(() => () => cancelAnimationFrame(engine.raf));
 </script>
 
-{#snippet affixContent(node: string | number | Snippet)}{#if typeof node === 'function'}{@render node()}{:else}{node}{/if}{/snippet}
+{#snippet affixContent(
+	node: string | number | Snippet
+)}{#if typeof node === 'function'}{@render node()}{:else}{node}{/if}{/snippet}
 
 <span bind:this={rootEl} class={[ROOT, className].filter(Boolean).join(' ')} style={rootCss}
 	><span class={SR}
-		>{#if prefix !== undefined && prefix !== null}{@render affixContent(prefix)}{/if}{label}{#if suffix !== undefined && suffix !== null}{@render affixContent(suffix)}{/if}</span
+		>{#if prefix !== undefined && prefix !== null}{@render affixContent(
+				prefix
+			)}{/if}{label}{#if suffix !== undefined && suffix !== null}{@render affixContent(
+				suffix
+			)}{/if}</span
 	><span bind:this={rowEl} class={ROW} aria-hidden="true"
-		>{#if prefix !== undefined && prefix !== null}<span class={AFFIX}>{@render affixContent(prefix)}</span>{/if}{#each list as cell (cell.key)}{#if cell.kind === 'digit'}<span
+		>{#if prefix !== undefined && prefix !== null}<span class={AFFIX}
+				>{@render affixContent(prefix)}</span
+			>{/if}{#each list as cell (cell.key)}{#if cell.kind === 'digit'}<span
 					data-slot={cell.key}
 					class={DIGIT}
 					style={digitCss || undefined}
@@ -607,7 +636,8 @@
 								color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0" /></filter
 							></svg
 						>{/if}</span
-				>{:else}<span data-slot={cell.key} class={SYMBOL}><span class={SYMBOL_TEXT}>{cell.text}</span></span
+				>{:else}<span data-slot={cell.key} class={SYMBOL}
+					><span class={SYMBOL_TEXT}>{cell.text}</span></span
 				>{/if}{/each}{#if suffix !== undefined && suffix !== null}<span class={AFFIX}
 				>{@render affixContent(suffix)}</span
 			>{/if}</span

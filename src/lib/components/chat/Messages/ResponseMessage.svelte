@@ -242,7 +242,10 @@
 
 	// llm-workspace: generation speed shown under finished answers (Ollama models).
 	$: usageInfo = (message.usage ?? {}) as Record<string, unknown>;
-	$: speedTps = typeof usageInfo['response_token/s'] === 'number' ? (usageInfo['response_token/s'] as number) : null;
+	$: speedTps =
+		typeof usageInfo['response_token/s'] === 'number'
+			? (usageInfo['response_token/s'] as number)
+			: null;
 	$: speedSecs =
 		typeof usageInfo['total_duration'] === 'number' && (usageInfo['total_duration'] as number) > 0
 			? (usageInfo['total_duration'] as number) / 1e9

@@ -52,7 +52,7 @@
 	const SIZES: Record<HoldButtonSize, string> = {
 		sm: 'h-9 px-4 text-[13px]',
 		md: 'h-11 px-[22px] text-[15px]',
-		lg: 'h-[52px] px-7 text-[17px]',
+		lg: 'h-[52px] px-7 text-[17px]'
 	};
 	const GLOW =
 		'inset_0_1px_0_rgba(255,255,255,0.06),0_10px_32px_-6px_color-mix(in_srgb,var(--hb-fill)_70%,transparent)';
@@ -104,7 +104,7 @@
 		disabled = false,
 		onHold,
 		onTap,
-		className = '',
+		className = ''
 	}: HoldButtonProps = $props();
 	let phase = $state<Phase>(untrack(() => 'idle'));
 	function setPhase(value: typeof phase | ((previous: typeof phase) => typeof phase)) {
@@ -118,7 +118,7 @@
 	const inputRef = { current: untrack(() => null) as Input | null };
 	const buttonRef = { current: untrack(() => null) as HTMLButtonElement | null };
 	const gesture = {
-		current: untrack(() => ({ pointerId: null, start: 0, rect: null })) as Gesture,
+		current: untrack(() => ({ pointerId: null, start: 0, rect: null })) as Gesture
 	};
 	const timers = { current: untrack(() => ({ complete: 0, reset: 0 })) };
 	const hintId = $props.id();
@@ -198,7 +198,7 @@
 	};
 	const endPointer = (
 		e: PointerEvent & { currentTarget: HTMLButtonElement },
-		options?: ReleaseOptions,
+		options?: ReleaseOptions
 	) => {
 		if (e.pointerId !== gesture.current.pointerId) return;
 		gesture.current.pointerId = null;
@@ -291,7 +291,7 @@
 		'--hb-release': `${releaseTime}ms`,
 		'--hb-press': pressScale,
 		'--hb-wave': `${wave ? waveAmplitude : 0}px`,
-		'--hb-ease-out': 'cubic-bezier(0.23, 1, 0.32, 1)',
+		'--hb-ease-out': 'cubic-bezier(0.23, 1, 0.32, 1)'
 	} as CSSProperties);
 </script>
 

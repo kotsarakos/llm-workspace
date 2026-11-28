@@ -1418,7 +1418,13 @@ html.high-contrast:not(.dark) .shimmer::after {
 	left: 1.5rem;
 	right: 1.5rem;
 	height: 1px;
-	background: linear-gradient(90deg, transparent, rgb(167 139 250 / 0.8), rgb(34 211 238 / 0.6), transparent);
+	background: linear-gradient(
+		90deg,
+		transparent,
+		rgb(167 139 250 / 0.8),
+		rgb(34 211 238 / 0.6),
+		transparent
+	);
 	opacity: 0.6;
 	transition: opacity 0.25s ease;
 }

@@ -240,18 +240,18 @@
 								className="w-full h-7 text-xs"
 							/>
 						{:else}
-						<button
-							class="flex h-7 w-full items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-normal transition disabled:opacity-60 {action ===
-							primaryAction
-								? 'bg-base-900 text-base-0 hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0'
-								: 'bg-base-100 hover:bg-base-100/70 text-base-800 dark:bg-base-850 dark:hover:bg-base-850/60 dark:text-base-0'}"
-							on:click={action === 'confirm' ? confirmHandler : cancelHandler}
-							type="button"
-						>
-							{action === 'confirm'
-								? (confirmLabel ?? $i18n.t('Confirm'))
-								: (cancelLabel ?? $i18n.t('Cancel'))}
-						</button>
+							<button
+								class="flex h-7 w-full items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-normal transition disabled:opacity-60 {action ===
+								primaryAction
+									? 'bg-base-900 text-base-0 hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0'
+									: 'bg-base-100 hover:bg-base-100/70 text-base-800 dark:bg-base-850 dark:hover:bg-base-850/60 dark:text-base-0'}"
+								on:click={action === 'confirm' ? confirmHandler : cancelHandler}
+								type="button"
+							>
+								{action === 'confirm'
+									? (confirmLabel ?? $i18n.t('Confirm'))
+									: (cancelLabel ?? $i18n.t('Cancel'))}
+							</button>
 						{/if}
 					{/each}
 				</div>

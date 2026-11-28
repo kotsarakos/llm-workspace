@@ -7,8 +7,10 @@
 
 	type CSSProperties = Record<string, string | number | undefined | null>;
 
-	export interface SpecularButtonProps
-		extends Omit<HTMLButtonAttributes, 'children' | 'type' | 'style' | 'class' | 'disabled'> {
+	export interface SpecularButtonProps extends Omit<
+		HTMLButtonAttributes,
+		'children' | 'type' | 'style' | 'class' | 'disabled'
+	> {
 		children?: Snippet;
 		size?: SpecularButtonSize;
 		radius?: number;
@@ -165,7 +167,12 @@
 		return wrap(s / Math.max(4 * quarter, 0.0001));
 	};
 
-	const rimPoint = (position: number, halfX: number, halfY: number, r: number): [number, number] => {
+	const rimPoint = (
+		position: number,
+		halfX: number,
+		halfY: number,
+		r: number
+	): [number, number] => {
 		const innerX = halfX - r;
 		const innerY = halfY - r;
 		const arc = (Math.PI / 2) * r;
@@ -226,7 +233,10 @@
 	const css = (value: CSSProperties) =>
 		Object.entries(value)
 			.filter(([, v]) => v !== undefined && v !== null && v !== '')
-			.map(([key, v]) => `${key.startsWith('--') ? key : key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase())}:${v}`)
+			.map(
+				([key, v]) =>
+					`${key.startsWith('--') ? key : key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase())}:${v}`
+			)
 			.join(';');
 </script>
 
@@ -282,7 +292,9 @@
 		disabled
 	});
 
-	const buttonClass = $derived(`${BUTTON} ${SIZES[size] ?? SIZES.lg}${className ? ` ${className}` : ''}`);
+	const buttonClass = $derived(
+		`${BUTTON} ${SIZES[size] ?? SIZES.lg}${className ? ` ${className}` : ''}`
+	);
 
 	const buttonStyle = $derived.by(() => {
 		const vars = css({
@@ -353,7 +365,13 @@
 			const restSpot = (s: Settings) => {
 				const r = cornerRadius(s);
 				const inset = r * (1 - Math.SQRT1_2);
-				return loopPosition(inset - view.width / 2, view.height / 2 - inset, view.width / 2, view.height / 2, r);
+				return loopPosition(
+					inset - view.width / 2,
+					view.height / 2 - inset,
+					view.width / 2,
+					view.height / 2,
+					r
+				);
 			};
 
 			const aim = (s: Settings) => {
@@ -364,12 +382,19 @@
 				const halfY = view.height / 2;
 				const x = (pointer.x - rect.left - rect.width / 2) / scale;
 				const y = (rect.top + rect.height / 2 - pointer.y) / scale;
-				const distance = Math.hypot(Math.max(Math.abs(x) - halfX, 0), Math.max(Math.abs(y) - halfY, 0));
+				const distance = Math.hypot(
+					Math.max(Math.abs(x) - halfX, 0),
+					Math.max(Math.abs(y) - halfY, 0)
+				);
 				const t = clamp(1 - distance / s.proximity, 0, 1);
 				const near = t * t * (3 - 2 * t);
 				const nearest = loopPosition(x, y, halfX, halfY, cornerRadius(s));
 				if (distance > 0) return { spot: nearest, near };
-				const depth = clamp(Math.min(halfX - Math.abs(x), halfY - Math.abs(y)) / (halfY * 0.8), 0, 1);
+				const depth = clamp(
+					Math.min(halfX - Math.abs(x), halfY - Math.abs(y)) / (halfY * 0.8),
+					0,
+					1
+				);
 				const sway = restSpot(s) - (x / halfX) * 0.06 - (y / halfY) * 0.02;
 				const offset = sway - nearest - Math.round(sway - nearest);
 				return { spot: wrap(nearest + offset * depth * depth * (3 - 2 * depth)), near };
@@ -389,13 +414,20 @@
 				gl.uniform1f(uniforms.uPx, view.ratio);
 				const r = Math.min(s.radius, width / 2, height / 2);
 				const [rimX, rimY] = rimPoint(state.spot, width / 2, height / 2, r);
-				const pull = 1 - Math.min(0.35 * (height / 2), Math.hypot(rimX, rimY)) / Math.max(Math.hypot(rimX, rimY), 0.0001);
+				const pull =
+					1 -
+					Math.min(0.35 * (height / 2), Math.hypot(rimX, rimY)) /
+						Math.max(Math.hypot(rimX, rimY), 0.0001);
 				gl.uniform1f(uniforms.uSpot, state.spot);
 				gl.uniform2f(uniforms.uEntry, rimX * pull * scaleX, rimY * pull * scaleY);
 				gl.uniform3fv(uniforms.uLineColor, toRgb(s.lineColor));
 				gl.uniform3fv(uniforms.uBaseColor, toRgb(s.baseColor));
 				gl.uniform1f(uniforms.uIntensity, s.intensity * (state.level + state.press * 0.8));
-				gl.uniform2f(uniforms.uWindow, s.shineSize / 360 + state.press * 0.06, s.shineFade / 360 + 0.0001);
+				gl.uniform2f(
+					uniforms.uWindow,
+					s.shineSize / 360 + state.press * 0.06,
+					s.shineFade / 360 + 0.0001
+				);
 				gl.uniform1f(uniforms.uThickness, s.thickness);
 				gl.uniform1f(uniforms.uGlow, s.glow);
 				gl.bindVertexArray(vao);
@@ -424,11 +456,14 @@
 					diff -= Math.round(diff);
 					state.spot = wrap(state.spot + diff * (1 - Math.exp(-dt * 8)));
 				}
-				const level = s.autoAnimate ? 1 : s.idleIntensity + (1 - s.idleIntensity) * (target ? target.near : 0);
+				const level = s.autoAnimate
+					? 1
+					: s.idleIntensity + (1 - s.idleIntensity) * (target ? target.near : 0);
 				state.level += (level - state.level) * (1 - Math.exp(-dt * 7));
 				state.press *= Math.exp(-dt * 5);
 				draw(s);
-				const settling = Math.abs(diff) > 0.0002 || Math.abs(level - state.level) > 0.001 || state.press > 0.002;
+				const settling =
+					Math.abs(diff) > 0.0002 || Math.abs(level - state.level) > 0.001 || state.press > 0.002;
 				if (settling || (spinning && !steering)) raf = requestAnimationFrame(frame);
 				else last = 0;
 			};
@@ -474,10 +509,10 @@
 				wake();
 			};
 
-			const resizeObserver = new ResizeObserver(entries => measure(entries[entries.length - 1]));
+			const resizeObserver = new ResizeObserver((entries) => measure(entries[entries.length - 1]));
 			resizeObserver.observe(button);
-			const intersection = new IntersectionObserver(entries => {
-				visible = entries.some(entry => entry.isIntersecting);
+			const intersection = new IntersectionObserver((entries) => {
+				visible = entries.some((entry) => entry.isIntersecting);
 				if (visible) {
 					last = 0;
 					wake();

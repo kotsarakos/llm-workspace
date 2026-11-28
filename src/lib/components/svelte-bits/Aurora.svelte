@@ -177,7 +177,9 @@ void main() {
 	const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 	const toOklch = (rgb: number[]): number[] => {
-		const [r, g, b] = rgb.map(c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+		const [r, g, b] = rgb.map((c) =>
+			c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+		);
 		const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
 		const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
 		const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -190,10 +192,10 @@ void main() {
 	};
 
 	const unwrapHues = (stops: number[][]): number[][] => {
-		const known = stops.findIndex(stop => stop[1] > 0.02);
+		const known = stops.findIndex((stop) => stop[1] > 0.02);
 		const anchor = known === -1 ? 0 : stops[known][2];
 		let previous = anchor;
-		return stops.map(stop => {
+		return stops.map((stop) => {
 			let hue = stop[1] > 0.02 ? stop[2] : previous;
 			while (hue - previous > Math.PI) hue -= Math.PI * 2;
 			while (hue - previous < -Math.PI) hue += Math.PI * 2;
@@ -289,9 +291,17 @@ void main() {
 	let wakeHandler: (() => void) | null = null;
 
 	const settings: Settings = $derived.by(() => {
-		const stops = (Array.isArray(colorStops) ? colorStops : []).filter(Boolean).map(String).slice(0, MAX_STOPS);
+		const stops = (Array.isArray(colorStops) ? colorStops : [])
+			.filter(Boolean)
+			.map(String)
+			.slice(0, MAX_STOPS);
 		return {
-			stops: stops.length >= 2 ? stops : stops.length === 1 ? [stops[0], stops[0]] : ['#ff3e00', '#ffb089'],
+			stops:
+				stops.length >= 2
+					? stops
+					: stops.length === 1
+						? [stops[0], stops[0]]
+						: ['#ff3e00', '#ffb089'],
 			amplitude: Math.max(0, amplitude),
 			blend: clamp(blend, 0, 1),
 			speed,
@@ -370,7 +380,9 @@ void main() {
 
 		const render = () => {
 			const s = settings;
-			unwrapHues(s.stops.map(value => toOklch(parse(value)))).forEach((stop, index) => palette.set(stop, index * 3));
+			unwrapHues(s.stops.map((value) => toOklch(parse(value)))).forEach((stop, index) =>
+				palette.set(stop, index * 3)
+			);
 			const reveal = state.reveal;
 			gl.viewport(0, 0, canvas.width, canvas.height);
 			gl.useProgram(program.program);
@@ -416,7 +428,8 @@ void main() {
 				state.px += (tx - state.px) * follow;
 				state.py += (ty - state.py) * follow;
 			}
-			state.reach += ((engaged ? 1 : 0) - state.reach) * (1 - Math.exp(-dt / (engaged ? 0.9 : 1.4)));
+			state.reach +=
+				((engaged ? 1 : 0) - state.reach) * (1 - Math.exp(-dt / (engaged ? 0.9 : 1.4)));
 			if (!s.intro || reduce) state.reveal = 1;
 			else if (state.reveal < 1) state.reveal = Math.min(1, state.reveal + dt / INTRO_SECONDS);
 			render();
@@ -445,11 +458,14 @@ void main() {
 			pointer.x = event.clientX - rect.left;
 			pointer.y = event.clientY - rect.top;
 			const wasInside = pointer.inside;
-			pointer.inside = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height;
+			pointer.inside =
+				pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height;
 			if (pointer.inside && !wasInside) {
 				const s = settings;
 				state.px = (pointer.x - rect.width / 2) / Math.max(1, rect.height);
-				state.py = s.flip ? 1 - pointer.y / Math.max(1, rect.height) : pointer.y / Math.max(1, rect.height);
+				state.py = s.flip
+					? 1 - pointer.y / Math.max(1, rect.height)
+					: pointer.y / Math.max(1, rect.height);
 			}
 			if (!settings.paused) wake();
 		};
@@ -469,8 +485,8 @@ void main() {
 
 		const resizeObserver = new ResizeObserver(resize);
 		resizeObserver.observe(container);
-		const intersection = new IntersectionObserver(entries => {
-			visible = entries.some(entry => entry.isIntersecting);
+		const intersection = new IntersectionObserver((entries) => {
+			visible = entries.some((entry) => entry.isIntersecting);
 			if (visible) {
 				last = 0;
 				wake();
@@ -497,7 +513,6 @@ void main() {
 			wake();
 		};
 
-
 		return () => {
 			cancelAnimationFrame(raf);
 			wakeHandler = null;
@@ -522,6 +537,11 @@ void main() {
 	});
 </script>
 
-<div bind:this={containerEl} class={['relative h-full w-full overflow-hidden', className].filter(Boolean).join(' ')} {style}>
-	<canvas bind:this={canvasEl} class="absolute inset-0 block h-full w-full" aria-hidden="true"></canvas>
+<div
+	bind:this={containerEl}
+	class={['relative h-full w-full overflow-hidden', className].filter(Boolean).join(' ')}
+	{style}
+>
+	<canvas bind:this={canvasEl} class="absolute inset-0 block h-full w-full" aria-hidden="true"
+	></canvas>
 </div>

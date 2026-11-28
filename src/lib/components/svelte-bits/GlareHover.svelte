@@ -20,10 +20,14 @@
 	};
 
 	const PROFILES: Record<Variant, (t: number, softness: number) => number> = {
-		streak: (t: number, softness: number) => bump(t, 0.5, 0.06 + 0.16 * softness) + 0.32 * bump(t, 0.5, 0.5),
+		streak: (t: number, softness: number) =>
+			bump(t, 0.5, 0.06 + 0.16 * softness) + 0.32 * bump(t, 0.5, 0.5),
 		twin: (t: number, softness: number) =>
-			bump(t, 0.36, 0.08 + 0.18 * softness) + 0.85 * bump(t, 0.7, 0.03 + 0.06 * softness) + 0.26 * bump(t, 0.5, 0.5),
-		sheen: (t: number, softness: number) => 0.55 * bump(t, 0.5, 0.25 + 0.25 * softness) + 0.3 * bump(t, 0.5, 0.5)
+			bump(t, 0.36, 0.08 + 0.18 * softness) +
+			0.85 * bump(t, 0.7, 0.03 + 0.06 * softness) +
+			0.26 * bump(t, 0.5, 0.5),
+		sheen: (t: number, softness: number) =>
+			0.55 * bump(t, 0.5, 0.25 + 0.25 * softness) + 0.3 * bump(t, 0.5, 0.5)
 	};
 
 	const gradient = (color: string, opacity: number, variant: Variant, softness: number) => {
@@ -45,7 +49,8 @@
 		'mask-composite: exclude'
 	].join('; ');
 
-	const ROOT = 'relative isolate inline-grid place-items-center overflow-hidden border border-solid align-top';
+	const ROOT =
+		'relative isolate inline-grid place-items-center overflow-hidden border border-solid align-top';
 	const GLARE = 'pointer-events-none absolute inset-0 z-[2] rounded-[inherit] opacity-0';
 	const BAND = 'absolute left-1/2 top-1/2 will-change-transform';
 	const RIM = 'absolute inset-0 rounded-[inherit] p-px';
@@ -247,7 +252,8 @@
 		};
 
 		const onFocus = (event: FocusEvent) => {
-			if (mode !== 'follow' && (event.target as Element | null)?.matches?.(':focus-visible')) sweep(1);
+			if (mode !== 'follow' && (event.target as Element | null)?.matches?.(':focus-visible'))
+				sweep(1);
 		};
 
 		const schedule = () => {

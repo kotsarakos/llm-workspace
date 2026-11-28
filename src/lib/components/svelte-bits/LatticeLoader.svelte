@@ -56,8 +56,8 @@
 				cells: [0, 1, 2, 3, 11, null, null, 4, 10, null, null, 5, 9, 8, 7, 6],
 				loop: 6,
 				scale: 1.2,
-				lit: 0.45,
-			},
+				lit: 0.45
+			}
 		},
 		snake: {
 			3: { cells: [0, 1, 2, 5, 4, 3, 6, 7, 8], loop: 9, scale: 1, lit: 0.35 },
@@ -65,45 +65,45 @@
 				cells: [0, 1, 2, 3, 7, 6, 5, 4, 8, 9, 10, 11, 15, 14, 13, 12],
 				loop: 16,
 				scale: 1,
-				lit: 0.25,
-			},
+				lit: 0.25
+			}
 		},
 		sweep: {
-			4: { cells: [0, 1, 2, 3, 1, 2, 3, 4, 2, 3, 4, 5, 3, 4, 5, 6], loop: 5, scale: 1, lit: 0.45 },
+			4: { cells: [0, 1, 2, 3, 1, 2, 3, 4, 2, 3, 4, 5, 3, 4, 5, 6], loop: 5, scale: 1, lit: 0.45 }
 		},
 		spin: {
 			4: {
 				cells: [0, 0, 1, 1, 0, 0, 1, 1, 3, 3, 2, 2, 3, 3, 2, 2],
 				loop: 4,
 				scale: 1.6,
-				lit: 0.35,
-			},
+				lit: 0.35
+			}
 		},
 		rain: {
 			4: {
 				cells: [0, 2, 1, 3, 1, 3, 2, 4, 2, 4, 3, 5, 3, 5, 4, 6],
 				loop: 4,
 				scale: 1.2,
-				lit: 0.35,
-			},
+				lit: 0.35
+			}
 		},
 		pulse: {
 			4: {
 				cells: [2, 1, 1, 2, 1, 0, 0, 1, 1, 0, 0, 1, 2, 1, 1, 2],
 				loop: 2.4,
 				scale: 2.5,
-				lit: 0.45,
-			},
-		},
+				lit: 0.45
+			}
+		}
 	};
 	const DEFAULT_PATTERN: Record<LatticeGrid, LatticePatternName> = { 3: 'orbit', 4: 'sweep' };
 	const MARKS: Record<LatticeGrid, Record<'done' | 'error', number[]>> = {
 		3: { done: [2, 3, 5, 7], error: [0, 2, 4, 6, 8] },
-		4: { done: [7, 8, 10, 13], error: [0, 3, 5, 6, 9, 10, 12, 15] },
+		4: { done: [7, 8, 10, 13], error: [0, 3, 5, 6, 9, 10, 12, 15] }
 	};
 	const resolvePattern = (
 		pattern: LatticePatternName | LatticePattern,
-		grid: LatticeGrid,
+		grid: LatticeGrid
 	): ResolvedPattern => {
 		if (typeof pattern === 'string') {
 			const named = PATTERNS[pattern];
@@ -115,7 +115,7 @@
 			cells,
 			loop: pattern.loop ?? max + 4.2,
 			scale: pattern.scale ?? 1,
-			lit: pattern.lit ?? 0.62,
+			lit: pattern.lit ?? 0.62
 		};
 	};
 	const CELL =
@@ -124,7 +124,7 @@
 		62: 'animate-[lattice-on_var(--ll-cycle)_infinite]',
 		45: 'animate-[lattice-on-45_var(--ll-cycle)_infinite]',
 		35: 'animate-[lattice-on-35_var(--ll-cycle)_infinite]',
-		25: 'animate-[lattice-on-25_var(--ll-cycle)_infinite]',
+		25: 'animate-[lattice-on-25_var(--ll-cycle)_infinite]'
 	};
 
 	const fmt = (ds: number) =>
@@ -179,7 +179,7 @@
 		showTimer = true,
 		elapsed,
 		className = '',
-		style,
+		style
 	}: LatticeLoaderProps = $props();
 	const n: LatticeGrid = $derived(grid === 4 ? 4 : 3);
 	const pat = $derived(resolvePattern(pattern, n));
@@ -222,7 +222,7 @@
 			if (status === 'working') setAnnounce(`${label}, in progress`);
 			else
 				setAnnounce(
-					`${status === 'done' ? doneLabel : errorLabel}${showTimer ? ` ${spoken(dsRef.current)}` : ''}`,
+					`${status === 'done' ? doneLabel : errorLabel}${showTimer ? ` ${spoken(dsRef.current)}` : ''}`
 				);
 		});
 	});
@@ -248,7 +248,7 @@
 		'--ll-peak': 1,
 		'--ll-ease-out': 'cubic-bezier(0.23, 1, 0.32, 1)',
 		'--ll-ease-in-out': 'cubic-bezier(0.77, 0, 0.175, 1)',
-		...style,
+		...style
 	} as CSSProperties)}
 >
 	<span class="grid shrink-0" aria-hidden="true">

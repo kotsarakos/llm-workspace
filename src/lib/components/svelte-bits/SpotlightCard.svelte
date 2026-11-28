@@ -2,7 +2,14 @@
 <script module lang="ts">
 	export type SpotlightShape = 'circle' | 'beam';
 
-	type Palette = { surface: string; border: string; shadow: string; light: string; fill: number; edge: number };
+	type Palette = {
+		surface: string;
+		border: string;
+		shadow: string;
+		light: string;
+		fill: number;
+		edge: number;
+	};
 
 	type Settings = {
 		shape: SpotlightShape;
@@ -144,7 +151,15 @@
 		if (!root || !light || !noise || !edge) return;
 
 		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-		const state = { x: 0, y: 0, presence: 0, flare: 0, time: Math.random() * 60, pressed: false, visible: true };
+		const state = {
+			x: 0,
+			y: 0,
+			presence: 0,
+			flare: 0,
+			time: Math.random() * 60,
+			pressed: false,
+			visible: true
+		};
 		const pointer = { x: 0, y: 0, active: false };
 		const drawn = { light: '', edge: '', noise: '' };
 		let focus: Element | null = null;
@@ -175,7 +190,8 @@
 			}
 			light.style.opacity = String(Math.min(1, state.presence * s.intensity * boost));
 			edge.style.opacity = String(Math.min(1, state.presence * s.borderGlow * boost));
-			const grainy = s.grain > 0 ? gradient(s, size, state.x, state.y, '#000 0%, transparent 100%') : 'none';
+			const grainy =
+				s.grain > 0 ? gradient(s, size, state.x, state.y, '#000 0%, transparent 100%') : 'none';
 			if (grainy !== drawn.noise) {
 				drawn.noise = grainy;
 				noise.style.webkitMaskImage = grainy;
@@ -202,7 +218,10 @@
 			} else if (pointer.active) {
 				tx = pointer.x - rect.left;
 				ty = pointer.y - rect.top;
-				const gap = Math.hypot(Math.max(0, -tx, tx - rect.width), Math.max(0, -ty, ty - rect.height));
+				const gap = Math.hypot(
+					Math.max(0, -tx, tx - rect.width),
+					Math.max(0, -ty, ty - rect.height)
+				);
 				if (gap === 0) target = 1;
 				else if (s.proximity > 0) target = Math.max(0, 1 - gap / s.proximity) ** 2;
 			}
@@ -217,7 +236,8 @@
 				state.x = tx;
 				state.y = ty;
 			}
-			const follow = reduce || s.smoothing === 0 ? 1 : 1 - Math.exp(-dt / (0.015 + s.smoothing * 0.22));
+			const follow =
+				reduce || s.smoothing === 0 ? 1 : 1 - Math.exp(-dt / (0.015 + s.smoothing * 0.22));
 			state.x += (tx - state.x) * follow;
 			state.y += (ty - state.y) * follow;
 			const fade = reduce ? 1 : 1 - Math.exp(-dt / (target > state.presence ? 0.1 : 0.32));
@@ -243,7 +263,12 @@
 			pointer.x = event.clientX;
 			pointer.y = event.clientY;
 			pointer.active = true;
-			if (state.presence > 0 || settings.proximity > 0 || root.contains(event.target as Node | null)) wake();
+			if (
+				state.presence > 0 ||
+				settings.proximity > 0 ||
+				root.contains(event.target as Node | null)
+			)
+				wake();
 		};
 		const onOut = (event: PointerEvent) => {
 			if (event.relatedTarget) return;

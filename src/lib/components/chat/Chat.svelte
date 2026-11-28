@@ -6502,7 +6502,14 @@
 					>
 						{#if !embedded}
 							<!-- llm-workspace: messages fade into a soft blur under the top bar -->
-							<GradualBlur position="top" target="parent" height="3.5rem" strength={1.5} layers={6} zIndex={20} />
+							<GradualBlur
+								position="top"
+								target="parent"
+								height="3.5rem"
+								strength={1.5}
+								layers={6}
+								zIndex={20}
+							/>
 						{/if}
 						<div class="sr-only" aria-live="polite" aria-atomic="true">{liveStatus}</div>
 						{#if (!embedded && $settings?.landingPageMode === 'chat' && !$selectedFolder) || (!contextOnly && createMessagesList(history, history.currentId).length > 0)}

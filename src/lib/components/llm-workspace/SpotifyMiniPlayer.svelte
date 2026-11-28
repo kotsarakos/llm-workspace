@@ -84,7 +84,9 @@
 						{track.title}
 					</div>
 					<div class="truncate text-xs text-base-500 dark:text-base-400">{track.artists}</div>
-					<div class="mt-0.5 flex items-center gap-1 text-[0.6875rem] text-violet-500 dark:text-violet-300">
+					<div
+						class="mt-0.5 flex items-center gap-1 text-[0.6875rem] text-violet-500 dark:text-violet-300"
+					>
 						<span class="eq" class:paused={!track.is_playing} aria-hidden="true">
 							<span></span><span></span><span></span>
 						</span>

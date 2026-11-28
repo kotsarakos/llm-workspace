@@ -323,70 +323,70 @@
 						className="max-w-full"
 					/>
 				{:else}
-				<!-- Status icon -->
-				{#if isActive}
-					<div>
-						<Spinner className="size-4" />
-					</div>
-				{:else if isRejected}
-					<div class="text-red-400 dark:text-red-500">
-						<XMark className="size-4" strokeWidth="2.5" />
-					</div>
-				{:else if isError}
-					<div class="text-red-500 dark:text-red-400">
-						<XMark className="size-4" strokeWidth="2.5" />
-					</div>
-				{:else if isDone}
-					<div class="text-emerald-500 dark:text-emerald-400">
-						<CheckCircle className="size-4" strokeWidth="2" />
-					</div>
-				{:else}
-					<div class="text-base-400 dark:text-base-500">
-						<WrenchSolid className="size-3.5" />
-					</div>
-				{/if}
-
-				<!-- Label, with an edit's line counts right after it -->
-				<div class="flex-1 min-w-0 flex items-baseline gap-1.5">
-					<div class="min-w-0 line-clamp-1">
-						<!-- Short label (below md) -->
-						<span
-							class="@md:hidden text-base-1000 dark:text-base-0"
-							title={displayLabel ? attributes.name : undefined}>{displayLabel || toolName}</span
-						>
-						<!-- Full label (md and above) -->
-						<span
-							class="hidden @md:inline font-normal"
-							title={displayLabel ? attributes.name : undefined}
-						>
-							{#if isRejected}
-								{$i18n.t('Denied {{NAME}}', { NAME: toolName })}
-							{:else if displayLabel}
-								{displayLabel}
-							{:else if isDone}
-								{$i18n.t('View Result from {{NAME}}', { NAME: toolName })}
-							{:else if needsInput}
-								{$i18n.t('Input needed')}
-							{:else if needsApproval}
-								{$i18n.t('Allow {{NAME}}?', { NAME: toolName })}
-							{:else if isPreparing}
-								{$i18n.t('Preparing {{NAME}}...', { NAME: toolName })}
-							{:else}
-								{$i18n.t('Executing {{NAME}}...', { NAME: toolName })}
-							{/if}
-						</span>
-					</div>
-					{#if editStats && !isRejected && (editStats.additions || editStats.deletions)}
-						<span class="shrink-0 flex gap-1 text-xs font-mono tabular-nums">
-							{#if editStats.additions}<span class="text-green-600 dark:text-green-400"
-									>+{editStats.additions}</span
-								>{/if}
-							{#if editStats.deletions}<span class="text-red-500 dark:text-red-400"
-									>−{editStats.deletions}</span
-								>{/if}
-						</span>
+					<!-- Status icon -->
+					{#if isActive}
+						<div>
+							<Spinner className="size-4" />
+						</div>
+					{:else if isRejected}
+						<div class="text-red-400 dark:text-red-500">
+							<XMark className="size-4" strokeWidth="2.5" />
+						</div>
+					{:else if isError}
+						<div class="text-red-500 dark:text-red-400">
+							<XMark className="size-4" strokeWidth="2.5" />
+						</div>
+					{:else if isDone}
+						<div class="text-emerald-500 dark:text-emerald-400">
+							<CheckCircle className="size-4" strokeWidth="2" />
+						</div>
+					{:else}
+						<div class="text-base-400 dark:text-base-500">
+							<WrenchSolid className="size-3.5" />
+						</div>
 					{/if}
-				</div>
+
+					<!-- Label, with an edit's line counts right after it -->
+					<div class="flex-1 min-w-0 flex items-baseline gap-1.5">
+						<div class="min-w-0 line-clamp-1">
+							<!-- Short label (below md) -->
+							<span
+								class="@md:hidden text-base-1000 dark:text-base-0"
+								title={displayLabel ? attributes.name : undefined}>{displayLabel || toolName}</span
+							>
+							<!-- Full label (md and above) -->
+							<span
+								class="hidden @md:inline font-normal"
+								title={displayLabel ? attributes.name : undefined}
+							>
+								{#if isRejected}
+									{$i18n.t('Denied {{NAME}}', { NAME: toolName })}
+								{:else if displayLabel}
+									{displayLabel}
+								{:else if isDone}
+									{$i18n.t('View Result from {{NAME}}', { NAME: toolName })}
+								{:else if needsInput}
+									{$i18n.t('Input needed')}
+								{:else if needsApproval}
+									{$i18n.t('Allow {{NAME}}?', { NAME: toolName })}
+								{:else if isPreparing}
+									{$i18n.t('Preparing {{NAME}}...', { NAME: toolName })}
+								{:else}
+									{$i18n.t('Executing {{NAME}}...', { NAME: toolName })}
+								{/if}
+							</span>
+						</div>
+						{#if editStats && !isRejected && (editStats.additions || editStats.deletions)}
+							<span class="shrink-0 flex gap-1 text-xs font-mono tabular-nums">
+								{#if editStats.additions}<span class="text-green-600 dark:text-green-400"
+										>+{editStats.additions}</span
+									>{/if}
+								{#if editStats.deletions}<span class="text-red-500 dark:text-red-400"
+										>−{editStats.deletions}</span
+									>{/if}
+							</span>
+						{/if}
+					</div>
 				{/if}
 
 				{#if needsApproval && !isAskUser}

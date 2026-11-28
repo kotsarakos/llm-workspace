@@ -11,8 +11,8 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '0',
-			},
+				key: '0'
+			}
 		],
 		[
 			'path',
@@ -22,9 +22,9 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '1',
-			},
-		],
+				key: '1'
+			}
+		]
 	];
 	const Tick02Icon: readonly (readonly [string, Record<string, string | number>])[] = [
 		[
@@ -35,9 +35,9 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '0',
-			},
-		],
+				key: '0'
+			}
+		]
 	];
 	const Archive02Icon: readonly (readonly [string, Record<string, string | number>])[] = [
 		[
@@ -48,8 +48,8 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '0',
-			},
+				key: '0'
+			}
 		],
 		[
 			'path',
@@ -59,8 +59,8 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '1',
-			},
+				key: '1'
+			}
 		],
 		[
 			'path',
@@ -70,8 +70,8 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '2',
-			},
+				key: '2'
+			}
 		],
 		[
 			'path',
@@ -81,9 +81,9 @@
 				'stroke-linecap': 'round',
 				'stroke-linejoin': 'round',
 				'stroke-width': '1.5',
-				key: '3',
-			},
-		],
+				key: '3'
+			}
+		]
 	];
 	export type FusePosition = 'outline' | 'bottom' | 'top';
 	export type FuseCommitOn = 'press' | 'fuseEnd';
@@ -128,7 +128,7 @@
 	const SIZES: Record<FuseSize, { height: number; font: number; icon: number; px: number }> = {
 		sm: { height: 36, font: 13, icon: 14, px: 16 },
 		md: { height: 44, font: 14, icon: 15, px: 20 },
-		lg: { height: 52, font: 15, icon: 17, px: 24 },
+		lg: { height: 52, font: 15, icon: 17, px: 24 }
 	};
 	function css(value: CSSProperties | undefined): string {
 		const unitless =
@@ -176,7 +176,7 @@
 		onFuseEnd,
 		onPhaseChange,
 		className = '',
-		type = 'button',
+		type = 'button'
 	}: FuseButtonProps = $props();
 	let phase = $state<FusePhase>(untrack(() => 'idle'));
 	function setPhase(value: typeof phase | ((previous: typeof phase) => typeof phase)) {
@@ -223,7 +223,7 @@
 		const a = el.animate(fuse === 'outline' ? OUTLINE : LINE, {
 			duration: windowRef.current,
 			easing: 'linear',
-			fill: 'forwards',
+			fill: 'forwards'
 		});
 		if (from) a.currentTime = from;
 		a.onfinish = () => {
@@ -327,7 +327,7 @@
 {#snippet iconSvg(
 	shapes: readonly (readonly [string, Record<string, string | number>])[],
 	size: number | string,
-	strokeWidth: number,
+	strokeWidth: number
 )}<svg
 		width={size}
 		height={size}
@@ -367,7 +367,7 @@
 		'--fb-icon': `${preset.icon}px`,
 		'--fb-px': `${preset.px}px`,
 		'--fb-press': 0.97,
-		'--fb-ease-out': 'cubic-bezier(0.23, 1, 0.32, 1)',
+		'--fb-ease-out': 'cubic-bezier(0.23, 1, 0.32, 1)'
 	} as CSSProperties)}
 	onpointerdown={handlePointerDown}
 	onpointerup={release}

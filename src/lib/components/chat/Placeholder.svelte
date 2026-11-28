@@ -269,7 +269,10 @@
 			<div class="w-full flex flex-col justify-center items-center">
 				{#if showGreeting}
 					<!-- llm-workspace: greeting clacks in like a departure board -->
-					<h2 class="px-5 max-w-full mb-2 flex justify-center overflow-hidden" in:fade={{ duration: 100 }}>
+					<h2
+						class="px-5 max-w-full mb-2 flex justify-center overflow-hidden"
+						in:fade={{ duration: 100 }}
+					>
 						<span class="sr-only">{greeting}</span>
 						<SplitFlapText
 							text={greeting}
