@@ -152,6 +152,8 @@ Everything works with defaults. To change the port or model, or to connect the S
 | [`mcp-servers/spotify/`](mcp-servers/spotify/) | Spotify MCP server: tools, Web API client, desktop control, tests |
 | [`mcp-servers/notifications/`](mcp-servers/notifications/) | Notifications MCP server: desktop notifications and reminders, tests |
 | [`models/`](models/) | Custom Ollama models (`gemma3-tools`) |
+| [`docker/`](docker/) | Optional Docker Compose setups from Open WebUI (GPU, monitoring); `start.sh` does not use them |
+| [`docs/`](docs/) | Security policy, troubleshooting, code of conduct, README media |
 | `start.sh` · `stop.sh` | One-command start and stop |
 | `workspace.env.example` | All optional settings |
 | `src/lib/components/svelte-bits/` | Animated UI components and the shared theme |

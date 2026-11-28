@@ -1,17 +1,20 @@
+# Fixed project name, so it does not depend on the folder name.
+name: llm-workspace
+
 services:
   grafana:
     image: grafana/otel-lgtm:latest
     container_name: lgtm
     ports:
-      - "3000:3000"   # Grafana UI
-      - "4317:4317"   # OTLP/gRPC
-      - "4318:4318"   # OTLP/HTTP
+      - "127.0.0.1:3001:3000"   # Grafana UI (3000 is the web UI)
+      - "127.0.0.1:4317:4317"   # OTLP/gRPC
+      - "127.0.0.1:4318:4318"   # OTLP/HTTP
     restart: unless-stopped
 
 
   open-webui:
     build:
-      context: .
+      context: ../..
       dockerfile: Dockerfile
     image: ghcr.io/open-webui/open-webui:${WEBUI_DOCKER_TAG-main}
     container_name: open-webui
@@ -20,7 +23,7 @@ services:
     depends_on:
       - grafana
     ports:
-      - ${OPEN_WEBUI_PORT-8088}:8080
+      - 127.0.0.1:${OPEN_WEBUI_PORT-8088}:8080
     environment:
       - ENABLE_OTEL=true
       - ENABLE_OTEL_METRICS=true
