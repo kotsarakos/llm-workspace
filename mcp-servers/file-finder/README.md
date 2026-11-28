@@ -2,7 +2,7 @@
 
 Lets llm-workspace's model answer _"Where is my CV?"_ or _"Which PDF did I save last week?"_. **Read-only: it lists names, sizes and dates. It cannot open, change or delete files, and never reads their contents.**
 
-No account, API key or index needed: every search scans the disk again, so new files are found at once (about 3 seconds for 80,000 files).
+No account, API key or index needed: every search scans the disk again, so new files are found at once.
 
 ## Tool
 

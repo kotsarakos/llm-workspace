@@ -1,134 +1,171 @@
 <div align="center">
 
-# llm-workspace
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
+  <img src="docs/assets/hero-light.svg" alt="llm-workspace: a local-first AI assistant that can act on your computer" width="100%">
+</picture>
 
-### A local-first AI assistant that runs on your computer and can act on it.
+<br><br>
 
-Chat with local LLMs, give them tools through the **Model Context Protocol (MCP)**, and control apps like Spotify in plain English or Greek. With local models your chats stay on your machine and there are no API bills. Cloud services are optional: connecting one, such as the Spotify Web API or a hosted model, sends it the data it needs.
+[![MCP servers](https://github.com/kotsarakos/llm-workspace/actions/workflows/mcp-servers.yaml/badge.svg)](https://github.com/kotsarakos/llm-workspace/actions/workflows/mcp-servers.yaml)
+[![Frontend build](https://github.com/kotsarakos/llm-workspace/actions/workflows/frontend.yaml/badge.svg)](https://github.com/kotsarakos/llm-workspace/actions/workflows/frontend.yaml)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![MCP](https://img.shields.io/badge/Model%20Context%20Protocol-8B5CF6)
+![Ollama](https://img.shields.io/badge/Ollama-000000?logo=ollama&logoColor=white)
+![Svelte](https://img.shields.io/badge/Svelte-FF3E00?logo=svelte&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
-![MCP](https://img.shields.io/badge/MCP-Python%20SDK-8B5CF6)
-![Ollama](https://img.shields.io/badge/Ollama-local%20LLMs-000000?logo=ollama&logoColor=white)
-![Svelte](https://img.shields.io/badge/Svelte%205-SvelteKit-FF3E00?logo=svelte&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-41%20passing-22C55E)
-
-<img src="docs/assets/signin-demo.gif" alt="Animated sign-in screen of llm-workspace" width="860">
+**[Tools](#-what-you-can-ask)** · **[How it works](#-how-it-works)** · **[Engineering](#-engineering-highlights)** · **[Privacy](#-privacy)** · **[Quick start](#-quick-start)** · **[Roadmap](#-roadmap)**
 
 </div>
 
----
+<br>
 
-## In 30 seconds
+Chat with language models on your own machine and let them **do things**: play music, set reminders, find a file, check the weather, prepare an email. You write in plain English or Greek, the model picks a tool, and a small **MCP server** does the work.
 
-|                    |                                                                                                                                                                     |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **What it is**     | A self-hosted AI workspace built on [Open WebUI](https://github.com/open-webui/open-webui), extended into a **local AI agent** that can use tools.                  |
-| **What it does**   | You type _"Play Billie Jean"_ and a small model running on your CPU picks the right tool, calls a custom **MCP server**, and the song starts on your computer.      |
-| **Why it matters** | It covers the full path of a production AI agent: **model selection, tool design, MCP integration, safety guardrails, testing and evaluation**, on modest hardware. |
-| **How to try it**  | `git clone` → `./start.sh` → open `localhost:3000`.                                                                                                                 |
+Built on [Open WebUI](https://github.com/open-webui/open-webui), extended with custom MCP servers, tool calling for a model that lacks it, and a redesigned interface.
 
----
+<img src="docs/assets/signin-demo.gif" alt="Animated sign-in screen" width="100%">
 
-## Highlights
+## 💬 What you can ask
 
-### 🤖 A local AI agent with MCP tools
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>🎵 <a href="mcp-servers/spotify/">Spotify</a></h3>
+      <i>"Play Billie Jean"</i><br>
+      <i>"Skip this song"</i><br><br>
+      Opens the app, searches, plays and controls music.
+    </td>
+    <td width="33%" valign="top">
+      <h3>⏰ <a href="mcp-servers/notifications/">Notifications</a></h3>
+      <i>"Remind me in 20 minutes"</i><br>
+      <i>"What reminders do I have?"</i><br><br>
+      Desktop notifications and reminders that survive a restart.
+    </td>
+    <td width="33%" valign="top">
+      <h3>💻 <a href="mcp-servers/pc-specs/">PC Specs</a></h3>
+      <i>"How much RAM do I have?"</i><br>
+      <i>"How is my battery?"</i><br><br>
+      Live hardware information. Read-only.
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>🌦️ <a href="mcp-servers/weather/">Weather</a></h3>
+      <i>"Will it rain tomorrow in Athens?"</i><br>
+      <i>"Τι καιρό κάνει στην Πάτρα;"</i><br><br>
+      Current weather and forecast, no account needed.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🔎 <a href="mcp-servers/file-finder/">File Finder</a></h3>
+      <i>"Where did I save my CV?"</i><br>
+      <i>"Which PDF is from last week?"</i><br><br>
+      Finds files by name, type and date. Never opens them.
+    </td>
+    <td width="33%" valign="top">
+      <h3>✉️ <a href="mcp-servers/email/">Email</a></h3>
+      <i>"Write to George that I'm late"</i><br><br>
+      Prepares a draft inside the chat. Only you can send it.
+    </td>
+  </tr>
+</table>
 
-A custom **Spotify MCP server** gives the model 7 tools. It is connected automatically on start.
+### The model writes, you decide
 
-> **You:** _Άλλαξε τραγούδι, βάλε Thriller_
-> **Model:** calls `play_music(query="Thriller")` → **Playing Thriller — Michael Jackson on My-PC.**
+Email drafts appear as an **editable card inside the chat**, built with [MCP Apps](https://modelcontextprotocol.io/specification/draft/extensions/apps). The server has no password and no code that can send.
 
-| Tool                                                 | What you can say                                      |
-| ---------------------------------------------------- | ----------------------------------------------------- |
-| `play_music`                                         | "Play Bohemian Rhapsody", "Put on something by Queen" |
-| `playback`                                           | "Pause", "Skip this song", "Restart this song"        |
-| `search_music`                                       | "Find songs by Sakis Rouvas"                          |
-| `now_playing`                                        | "What's playing right now?"                           |
-| `open_spotify` · `close_spotify` · `restart_spotify` | "Open Spotify", "Close Spotify"                       |
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/email-card-dark.png">
+  <img src="docs/assets/email-card-light.png" alt="Editable email draft card with the buttons Open in Gmail, Open in Outlook.com and Copy text" width="680">
+</picture>
+</div>
 
-**Built like production software:**
+## 🔧 How it works
 
-- **Two backends, one interface.** Uses the Spotify Web API (OAuth 2.0 with PKCE, so no client secret anywhere) and falls back to controlling the desktop app from WSL when the API can't help. Works with any account out of the box.
-- **Safe by design.** No free-form commands ever reach the shell; user text is percent-encoded into `spotify:` URIs (covered by injection tests). The server binds to localhost only, has DNS-rebinding protection, and keeps an audit log of every tool call.
-- **Robust behaviour.** Never toggles play/pause blindly (it checks the player state first), and when no device is active it finds your computer and plays there.
-- **41 unit tests** with fakes for Spotify and Windows, so the suite never touches your machine.
+```mermaid
+flowchart LR
+    U([You]) -->|plain language| W["llm-workspace<br/>web UI · Docker"]
+    W <-->|chat + tool schemas| L["Local models<br/>Ollama"]
+    W <-.->|optional| C["Hosted models"]
+    W -->|MCP · Streamable HTTP| M["MCP servers<br/>Python · localhost"]
+    M --> D["Your computer<br/>apps · files · notifications"]
+    M -.-> A["Web APIs<br/>Spotify · Open-Meteo"]
 
-### 🧠 Tool calling for models that don't support it
+    classDef violet fill:#7c3aed,stroke:#a78bfa,color:#fff
+    classDef blue fill:#2563eb,stroke:#60a5fa,color:#fff
+    classDef cyan fill:#0891b2,stroke:#22d3ee,color:#fff
+    class W violet
+    class L,C blue
+    class M,D,A cyan
+```
 
-Gemma 3 is rejected by Ollama for tool use (_"does not support tools"_). I wrote a custom chat template ([`models/gemma3-tools`](models/gemma3-tools/Modelfile)) that teaches it to call functions, then iterated on it against a tool-selection test set:
+1. Your message goes to the model with the description of the available tools.
+2. The model answers, or returns a structured call such as `play_music(query="Billie Jean")`.
+3. The matching MCP server checks the arguments, does the work and returns a short result.
+4. The model turns the result into a reply.
 
-| Version            | Correct tool calls                      |
-| ------------------ | --------------------------------------- |
-| Stock `gemma3:4b`  | ❌ rejected by Ollama                   |
-| First template     | 4 / 7                                   |
-| **Final template** | **5 / 7**, every action request correct |
+## ✨ Engineering highlights
 
-### ⚡ Tuned for CPU inference
-
-Profiling showed replies were slow because every message also triggered hidden background generations (tags, follow-up questions), queued behind the answer on a single CPU worker. Turning them off removes two extra model calls from every message, and models now stay loaded between chats instead of reloading. The fastest tool-capable model, `gemma3-tools`, answers a greeting in **≈ 4 s** on a laptop CPU.
-
-### 🎨 Redesigned, animated interface
-
-A consistent blue, violet and cyan theme built from WebGL and CSS components ([Svelte Bits](https://github.com/DavidHDev/svelte-bits)): an aurora sign-in, an animated app backdrop, glowing composer, click sparks and a rebuilt, more readable settings window. Every effect follows light/dark mode and respects _reduce motion_.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🛡️ Safe by design</h3>
+      No free-form commands: fixed scripts, allowlisted actions and injection tests. Servers listen on localhost only, with DNS-rebinding protection.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🙋 Human in the loop</h3>
+      What cannot be undone stays with you. Email is drafted, never sent. Recipients are never guessed. Specs and files are read-only.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🧠 Tool calling for Gemma 3</h3>
+      Ollama rejects tools for stock Gemma 3. A <a href="models/gemma3-tools/Modelfile">custom chat template</a> teaches it to call functions.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🧪 Tested in CI</h3>
+      Each server has unit tests with fakes, so they never touch your computer. Formatting, lint and lock files are checked on every change.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🎨 A redesigned interface</h3>
+      Animated components, rebuilt settings and tool activity you can see. It follows light and dark mode.
+    </td>
+    <td width="50%" valign="top">
+      <h3>📦 Clone and run</h3>
+      One script checks the requirements, pulls a model, starts the servers and connects them. Every setting is optional.
+    </td>
+  </tr>
+</table>
 
 <table>
   <tr>
     <td><img src="docs/assets/signin-dark.png" alt="Sign-in page, dark theme"></td>
     <td><img src="docs/assets/signin-light.png" alt="Sign-in page, light theme"></td>
   </tr>
-  <tr>
-    <td align="center"><sub>Dark theme</sub></td>
-    <td align="center"><sub>Light theme</sub></td>
-  </tr>
 </table>
 
-<!--
-More media (save the files in docs/assets/ and uncomment):
-![Asking the assistant to play a song](docs/assets/spotify-demo.gif)
-![Chat](docs/assets/chat.png)
-![Settings](docs/assets/settings.png)
--->
+## 🔒 Privacy
 
-### 🧹 A leaner codebase
+With local models, your chats and tool results stay on your computer. Connecting a cloud service is your choice, and it receives the data it needs:
 
-Removed **65 unreachable frontend files** (found with a custom import-graph analysis, each verified before deletion), **15 unused npm packages** and upstream release pipelines that don't apply here.
+| You use                | What leaves your computer                           |
+| ---------------------- | --------------------------------------------------- |
+| Local model            | Nothing from the chat itself                        |
+| Hosted model           | The chat, including tool results such as file names |
+| Spotify Web API        | Searches and playback commands                      |
+| Weather                | The place name and its coordinates                  |
+| Open in Gmail, Outlook | The draft, when you click the button                |
 
----
+> [!TIP]
+> Use a local model with File Finder, Email and PC Specs when the content is private.
 
-## How it works
+## 🚀 Quick start
 
-```mermaid
-flowchart LR
-    U([You]) -->|"Play Billie Jean"| W["llm-workspace<br/>web UI · Docker"]
-    W <-->|chat + tool schemas| O["Ollama<br/>qwen3 · gemma3-tools"]
-    W -->|"MCP · Streamable HTTP"| M["Spotify MCP server<br/>Python · localhost:8765"]
-    M -->|"OAuth PKCE"| A[(Spotify Web API)]
-    M -->|"PowerShell from WSL"| D[Spotify desktop app]
-```
-
-1. You send a message; the web UI passes it to the local model together with the tools the MCP server exposes.
-2. The model decides whether a tool is needed and returns a structured call, e.g. `play_music(query="Billie Jean")`.
-3. The web UI forwards the call to the MCP server, which uses the Spotify API or the desktop app and returns a short result.
-4. The model turns the result into a reply.
-
----
-
-## Tech stack
-
-| Area                | Technologies                                                                                              |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| **AI & agents**     | Ollama, Qwen 3, Gemma 3, custom Modelfile templates, Model Context Protocol (Python SDK, Streamable HTTP) |
-| **Backend & tools** | Python 3.13, FastAPI, spotipy (Spotify Web API, OAuth 2.0 PKCE), pydantic-settings, uv                    |
-| **Frontend**        | SvelteKit, Svelte 5, TypeScript, Tailwind CSS v4, WebGL2                                                  |
-| **Quality**         | pytest (41 tests), tool-calling evaluation probes, security checks for injection and secrets              |
-| **Infrastructure**  | Docker, Bash automation, WSL2 ↔ Windows integration                                                       |
-
----
-
-## Quick start
-
-**You need:** [Docker](https://docs.docker.com/get-docker/), [Ollama](https://ollama.com) and [uv](https://docs.astral.sh/uv/) (`curl -LsSf https://astral.sh/uv/install.sh | sh`).
+**You need** [Docker](https://docs.docker.com/get-docker/), [Ollama](https://ollama.com) and [uv](https://docs.astral.sh/uv/) on Linux, or Windows with WSL2. Spotify desktop control needs Windows.
 
 ```bash
 git clone https://github.com/kotsarakos/llm-workspace.git
@@ -136,61 +173,58 @@ cd llm-workspace
 ./start.sh
 ```
 
-Open **http://localhost:3000**. The first account you create becomes the administrator. Then pick `qwen3:4b` or `gemma3-tools` and ask _"Open Spotify"_.
+Open **http://localhost:3000**. The first account you create becomes the administrator. Choose a model, turn on the tools you want from the chat's tools menu, and ask.
 
-`start.sh` checks the prerequisites, pulls the default model on first run, builds the custom models, starts the MCP servers and the web UI, and connects them.
+| Command                | What it does                             |
+| ---------------------- | ---------------------------------------- |
+| `./start.sh`           | Start everything                         |
+| `./stop.sh`            | Stop everything (your data is kept)      |
+| `./start.sh --rebuild` | Rebuild the web UI from source and start |
 
-| Command                | What it does                               |
-| ---------------------- | ------------------------------------------ |
-| `./start.sh`           | Start everything                           |
-| `./stop.sh`            | Stop everything (your data is kept)        |
-| `./start.sh --rebuild` | Rebuild the web UI from source, then start |
+To change ports, the model or connect the Spotify Web API: `cp workspace.env.example workspace.env`, edit it, and see each [server's guide](mcp-servers/).
 
-Everything works with defaults. To change the port or model, or to connect the Spotify Web API for search results and direct playback: `cp workspace.env.example workspace.env`, edit it, and see the [Spotify server guide](mcp-servers/spotify/README.md).
+## 🧰 Tech stack
 
----
+| Area               | Technologies                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| **AI & agents**    | Ollama, Qwen 3, Gemma 3, custom Modelfile templates, Model Context Protocol, MCP Apps |
+| **Tools**          | Python, MCP Python SDK, httpx, spotipy (OAuth 2.0 with PKCE), pydantic-settings, uv   |
+| **Frontend**       | SvelteKit, Svelte 5, TypeScript, Tailwind CSS, WebGL                                  |
+| **Quality**        | pytest, Ruff, Prettier, GitHub Actions                                                |
+| **Infrastructure** | Docker, Bash, WSL2 and Windows integration                                            |
 
-## Project structure
+## 📁 Project structure
 
-| Path                                                       | What's inside                                                                                  |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| [`mcp-servers/`](mcp-servers/)                             | Custom MCP servers, one folder per server                                                      |
-| [`mcp-servers/spotify/`](mcp-servers/spotify/)             | Spotify MCP server: tools, Web API client, desktop control, tests                              |
-| [`mcp-servers/notifications/`](mcp-servers/notifications/) | Notifications MCP server: desktop notifications and reminders, tests                           |
-| [`mcp-servers/pc-specs/`](mcp-servers/pc-specs/)           | PC specs MCP server: reads RAM, processor, disks, battery and more, tests                      |
-| [`mcp-servers/weather/`](mcp-servers/weather/)             | Weather MCP server: current weather and 7-day forecast, tests                                  |
-| [`mcp-servers/file-finder/`](mcp-servers/file-finder/)     | File finder MCP server: finds where files are saved, tests                                     |
-| [`mcp-servers/email/`](mcp-servers/email/)                 | Email MCP server: prepares drafts that you review and send, tests                              |
-| [`models/`](models/)                                       | Custom Ollama models (`gemma3-tools`)                                                          |
-| [`docker/`](docker/)                                       | Optional Docker Compose setups from Open WebUI (GPU, monitoring); `start.sh` does not use them |
-| [`docs/`](docs/)                                           | Security policy, troubleshooting, code of conduct, README media                                |
-| `start.sh` · `stop.sh`                                     | One-command start and stop                                                                     |
-| `workspace.env.example`                                    | All optional settings                                                                          |
-| `src/lib/components/svelte-bits/`                          | Animated UI components and the shared theme                                                    |
-| `src/`, `backend/`                                         | The Open WebUI application this project builds on                                              |
+```text
+llm-workspace/
+├── mcp-servers/        custom MCP servers, one folder each
+│   ├── spotify/        notifications/   pc-specs/
+│   └── weather/        file-finder/     email/
+├── models/             custom Ollama models (gemma3-tools)
+├── src/  backend/      the Open WebUI application this project builds on
+├── docker/             optional Docker Compose setups from Open WebUI
+├── docs/               security policy, troubleshooting, images
+├── start.sh  stop.sh   one-command start and stop
+└── workspace.env.example
+```
 
----
+## 🧭 Roadmap
 
-## Roadmap
-
-- [x] Local agent with a Spotify MCP server
-- [x] Desktop notifications and reminders MCP server
-- [x] Read-only PC specs MCP server
-- [x] Weather MCP server
-- [x] Read-only file finder MCP server
-- [x] Email MCP server with human review
+- [x] Custom MCP servers for music, reminders, specs, weather, files and email
 - [x] Tool calling for Gemma 3
-- [x] One-command setup
-- [ ] Tool-calling benchmark across models (accuracy and latency)
-- [ ] More MCP servers: calendar
-- [ ] Agentic RAG over personal documents (multi-agent, LangGraph)
-- [ ] CI pipeline with tests and evaluations
+- [x] Interactive tool cards inside the chat
+- [x] CI for the MCP servers
+- [ ] Tool-calling benchmark across models
+- [ ] Block private tools on cloud models
+- [ ] Agentic RAG over personal documents
 
----
-
-## License & credits
+## 📄 License & credits
 
 - **Open WebUI**: this project is built on [Open WebUI](https://github.com/open-webui/open-webui), created by [Timothy Jaeryang Baek](https://github.com/tjbck) and maintained by Open WebUI Inc. and its contributors. It includes code under the Open WebUI License, which requires preserving the Open WebUI branding, and prior contributions under their original licenses. See [LICENSE](./LICENSE), [LICENSE_NOTICE](./LICENSE_NOTICE) and [LICENSE_HISTORY](./LICENSE_HISTORY).
-- **Svelte Bits**: animated components by [David Haz](https://github.com/DavidHDev/svelte-bits), used under the MIT + Commons Clause license. See [`src/lib/components/svelte-bits/LICENSE.md`](./src/lib/components/svelte-bits/LICENSE.md).
+- **Svelte Bits**: animated components by [David Haz](https://github.com/DavidHDev/svelte-bits), used under the MIT + Commons Clause license. See [`LICENSE.md`](./src/lib/components/svelte-bits/LICENSE.md).
+- **Open-Meteo**: weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-<div align="center"><sub>Built by <a href="https://kotsaras.dev">Konstantinos Kotsaras</a> · AI engineering, agents and test automation</sub></div>
+<div align="center">
+<br>
+<sub>Built by <a href="https://kotsaras.dev">Konstantinos Kotsaras</a></sub>
+</div>

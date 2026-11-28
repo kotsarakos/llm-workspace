@@ -8,16 +8,16 @@ No account, API key or configuration needed. Under WSL it reads the real Windows
 
 `get_pc_specs(part)`
 
-| `part`    | What it reads                                       |
-| --------- | --------------------------------------------------- |
-| `memory`  | RAM size, type, speed, maker, free now              |
-| `cpu`     | Processor, cores, threads, load, NPU                |
-| `gpu`     | Graphics card, driver, dedicated memory             |
-| `storage` | Disks, type, health, free space                     |
-| `battery` | Charge, state, time left, capacity, cycles, health  |
-| `display` | Resolution, refresh rate, size                      |
-| `system`  | Model, Windows version, BIOS version, uptime        |
-| `all`     | Everything (about 7 seconds; one part takes 1 to 5) |
+| `part`    | What it reads                                      |
+| --------- | -------------------------------------------------- |
+| `memory`  | RAM size, type, speed, maker, free now             |
+| `cpu`     | Processor, cores, threads, load, NPU               |
+| `gpu`     | Graphics card, driver, dedicated memory            |
+| `storage` | Disks, type, health, free space                    |
+| `battery` | Charge, state, time left, capacity, cycles, health |
+| `display` | Resolution, refresh rate, size                     |
+| `system`  | Model, Windows version, BIOS version, uptime       |
+| `all`     | Everything (slower than one part)                  |
 
 Battery health needs the original capacity, which Windows often gives to administrators only. In that case the answer says _unknown_ and does not guess.
 

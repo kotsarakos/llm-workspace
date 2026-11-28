@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-labelledby="t">
+<title id="t">llm-workspace: a local-first AI assistant that can act on your computer</title>
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif}
+.a{animation:d 16s ease-in-out infinite alternate}.b{animation:d 20s ease-in-out infinite alternate-reverse}.c{animation:d 24s ease-in-out infinite alternate}
+@keyframes d{from{transform:translate(-50px,-8px)}to{transform:translate(60px,14px)}}
+@media (prefers-reduced-motion:reduce){.a,.b,.c{animation:none}}
+</style>
+<defs><clipPath id="r"><rect width="1200" height="400" rx="28"/></clipPath><filter id="f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="70"/></filter>
+<linearGradient id="g" x1="0" x2="1"><stop stop-color="#60a5fa"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+<linearGradient id="h" x1="0" x2="1"><stop stop-color="#2563eb"/><stop offset=".5" stop-color="#7c3aed"/><stop offset="1" stop-color="#0891b2"/></linearGradient></defs>
+<g clip-path="url(#r)"><rect width="1200" height="400" fill="#f8f7ff"/>
+<g filter="url(#f)" opacity=".45"><ellipse class="a" cx="230" cy="40" rx="270" ry="110" fill="#3b82f6"/><ellipse class="b" cx="620" cy="20" rx="300" ry="120" fill="#8b5cf6"/><ellipse class="c" cx="1010" cy="50" rx="260" ry="110" fill="#06b6d4"/></g>
+<text x="600" y="176" font-size="84" font-weight="700" letter-spacing="-2" text-anchor="middle" fill="url(#h)">llm-workspace</text>
+<text x="600" y="230" font-size="26" text-anchor="middle" fill="#1e1b33">A local-first AI assistant that can act on your computer</text>
+<text x="600" y="266" font-size="18" text-anchor="middle" fill="#55506e">Local models, custom MCP tools, and you in control</text>
+<rect x="282" y="300" width="92" height="38" rx="19" fill="rgba(255,255,255,.7)" stroke="rgba(124,58,237,.25)"/><text x="328" y="324" font-size="16" fill="#1e1b33" text-anchor="middle">Spotify</text><rect x="386" y="300" width="130" height="38" rx="19" fill="rgba(255,255,255,.7)" stroke="rgba(124,58,237,.25)"/><text x="451" y="324" font-size="16" fill="#1e1b33" text-anchor="middle">Notifications</text><rect x="528" y="300" width="102" height="38" rx="19" fill="rgba(255,255,255,.7)" stroke="rgba(124,58,237,.25)"/><text x="579" y="324" font-size="16" fill="#1e1b33" text-anchor="middle">PC specs</text><rect x="642" y="300" width="98" height="38" rx="19" fill="rgba(255,255,255,.7)" stroke="rgba(124,58,237,.25)"/><text x="691" y="324" font-size="16" fill="#1e1b33" text-anchor="middle">Weather</text><rect x="752" y="300" width="74" height="38" rx="19" fill="rgba(255,255,255,.7)" stroke="rgba(124,58,237,.25)"/><text x="789" y="324" font-size="16" fill="#1e1b33" text-anchor="middle">Files</text><rect x="838" y="300" width="80" height="38" rx="19" fill="rgba(255,255,255,.7)" stroke="rgba(124,58,237,.25)"/><text x="878" y="324" font-size="16" fill="#1e1b33" text-anchor="middle">Email</text></g><rect x=".5" y=".5" width="1199" height="399" rx="27.5" fill="none" stroke="rgba(124,58,237,.25)"/></svg>
