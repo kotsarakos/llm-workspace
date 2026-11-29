@@ -269,6 +269,8 @@ void main() {
 		lightMode?: boolean;
 		paused?: boolean;
 		dpr?: number;
+		/** llm-workspace: most frames per second, 0 for as many as the screen shows. */
+		maxFps?: number;
 		class?: string;
 	};
 
@@ -293,6 +295,7 @@ void main() {
 		lightMode = false,
 		paused = false,
 		dpr,
+		maxFps = 0,
 		class: className = '',
 		...rest
 	}: Props = $props();
@@ -472,6 +475,11 @@ void main() {
 		const frame = (now: number) => {
 			raf = 0;
 			if (!visible || document.hidden) return;
+			// Screens draw at fixed times, so a frame may come a little early.
+			if (maxFps > 0 && last && now - last < 1000 / maxFps - 4) {
+				raf = requestAnimationFrame(frame);
+				return;
+			}
 			const s = settings;
 			const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
 			last = now;

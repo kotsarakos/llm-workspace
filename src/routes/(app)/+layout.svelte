@@ -526,6 +526,9 @@
 				opacity={$isDarkMode ? 0.45 : 0.3}
 				lightMode={!$isDarkMode}
 				mouseStrength={0.6}
+				maxFps={24}
+				quality={0.25}
+				dpr={0.4}
 			/>
 		</div>
 

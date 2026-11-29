@@ -2,14 +2,18 @@
 
 @font-face {
 	font-family: 'Inter';
-	src: url('/assets/fonts/Inter-Variable.ttf');
+	src: url('/assets/fonts/Inter-Variable.woff2') format('woff2');
 	font-display: swap;
 }
 
 @font-face {
 	font-family: 'Vazirmatn';
-	src: url('/assets/fonts/Vazirmatn-Variable.ttf');
+	src: url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2');
 	font-display: swap;
+	/* llm-workspace: only for Arabic script, so other languages do not download it. */
+	unicode-range:
+		U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC, U+10E60-10E7E,
+		U+1EE00-1EEFF;
 }
 
 /* --app-text-scale is updated via the UI Scale slider (Interface.svelte) */

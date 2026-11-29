@@ -71,21 +71,25 @@ start_mcp() {  # name port
       # Record the server's process group (used by ./stop.sh).
       local pid; pid=$(ss -ltnp 2>/dev/null | grep ":$port " | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)
       [[ -n "$pid" ]] && ps -o pgid= -p "$pid" | tr -d ' ' >"$RUN_DIR/$name.pid"
-      return
+      return 0
     fi
     sleep 0.5
   done
   die "MCP server '$name' did not start. See .run/$name.log"
 }
-start_mcp spotify "$SPOTIFY_MCP_PORT"
-start_mcp notifications "$NOTIFICATIONS_MCP_PORT"
-start_mcp pc-specs "$PC_SPECS_MCP_PORT"
-start_mcp weather "$WEATHER_MCP_PORT"
-start_mcp file-finder "$FILE_FINDER_MCP_PORT"
-start_mcp email "$EMAIL_MCP_PORT"
-start_mcp focus "$FOCUS_MCP_PORT"
-start_mcp media-control "$MEDIA_CONTROL_MCP_PORT"
-NASA_API_KEY="$nasa_api_key" start_mcp nasa "$NASA_MCP_PORT"
+# All at once: each takes about a second, mostly to load Python.
+start_mcp spotify "$SPOTIFY_MCP_PORT" &
+start_mcp notifications "$NOTIFICATIONS_MCP_PORT" &
+start_mcp pc-specs "$PC_SPECS_MCP_PORT" &
+start_mcp weather "$WEATHER_MCP_PORT" &
+start_mcp file-finder "$FILE_FINDER_MCP_PORT" &
+start_mcp email "$EMAIL_MCP_PORT" &
+start_mcp focus "$FOCUS_MCP_PORT" &
+start_mcp media-control "$MEDIA_CONTROL_MCP_PORT" &
+NASA_API_KEY="$nasa_api_key" start_mcp nasa "$NASA_MCP_PORT" &
+failed=0
+for job in $(jobs -p); do wait "$job" || failed=1; done
+((failed == 0)) || die "An MCP server did not start, see above."
 
 # Tool servers llm-workspace connects to automatically (applied on first start of a fresh install).
 TOOL_SERVERS=$(cat <<JSON
