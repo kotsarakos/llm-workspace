@@ -25,7 +25,7 @@ Chat with language models on your own machine and let them **do things**: play m
 
 Built on [Open WebUI](https://github.com/open-webui/open-webui), extended with custom MCP servers, tool calling for a model that lacks it, and a redesigned interface.
 
-<img src="docs/assets/signin-demo.gif" alt="Animated sign-in screen" width="100%">
+<img src="docs/assets/signin-demo.webp" alt="Animated sign-in screen" width="100%">
 
 ## 💬 What you can ask
 
