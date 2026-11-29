@@ -12,6 +12,14 @@ const tool = (running: LocalText, done: LocalText, failed: LocalText): ToolTexts
 	failed
 });
 
+// The NASA tools all look something up.
+const nasaTool = (en: string, el: string): ToolTexts =>
+	tool(
+		both(`Asking NASA for ${en}`, `Ρωτάω τη NASA για ${el}`),
+		both(`Asked NASA for ${en}`, `Ρώτησα τη NASA για ${el}`),
+		both(`NASA had no answer for ${en}`, `Η NASA δεν απάντησε για ${el}`)
+	);
+
 const SERVERS: Record<string, ServerTexts> = {
 	spotify: {
 		icon: '🎵',
@@ -196,6 +204,49 @@ const SERVERS: Record<string, ServerTexts> = {
 				both('Locked the computer', 'Κλειδώθηκε ο υπολογιστής'),
 				both('Could not lock the computer', 'Δεν κλειδώθηκε ο υπολογιστής')
 			)
+		}
+	},
+	nasa: {
+		icon: '🚀',
+		examples: [
+			both(
+				'Which asteroids pass near Earth today?',
+				'Ποιοι αστεροειδείς περνούν σήμερα κοντά στη Γη;'
+			),
+			both('Show me Earth from space', 'Δείξε μου τη Γη από το διάστημα'),
+			both('Show me the newest photos from Mars', 'Δείξε μου τις νεότερες φωτογραφίες από τον Άρη')
+		],
+		tools: {
+			get_astronomy_picture_of_day: nasaTool('the picture of the day', 'την εικόνα της ημέρας'),
+			get_asteroids_feed: nasaTool('the asteroids near Earth', 'τους κοντινούς αστεροειδείς'),
+			get_asteroid_lookup: nasaTool('the asteroid', 'τον αστεροειδή'),
+			browse_asteroids: nasaTool('the asteroid catalogue', 'τον κατάλογο αστεροειδών'),
+			get_coronal_mass_ejection: nasaTool(
+				'coronal mass ejections',
+				'τις στεμματικές εκτινάξεις μάζας'
+			),
+			get_geomagnetic_storm: nasaTool('geomagnetic storms', 'τις γεωμαγνητικές καταιγίδες'),
+			get_solar_flare: nasaTool('solar flares', 'τις ηλιακές εκλάμψεις'),
+			get_solar_energetic_particle: nasaTool('solar particles', 'τα ηλιακά σωματίδια'),
+			get_magnetopause_crossing: nasaTool(
+				'magnetopause crossings',
+				'τις διελεύσεις της μαγνητόπαυσης'
+			),
+			get_radiation_belt_enhancement: nasaTool('the radiation belt', 'τη ζώνη ακτινοβολίας'),
+			get_high_speed_stream: nasaTool('the solar wind', 'τον ηλιακό άνεμο'),
+			get_wsa_enlil_simulation: nasaTool(
+				'solar wind simulations',
+				'τις προσομοιώσεις ηλιακού ανέμου'
+			),
+			get_notifications: nasaTool('space weather', 'τον διαστημικό καιρό'),
+			get_earth_imagery: nasaTool('a satellite picture', 'μια δορυφορική εικόνα'),
+			get_earth_assets: nasaTool('satellite picture dates', 'τις διαθέσιμες δορυφορικές εικόνες'),
+			get_epic_imagery: nasaTool('photos of Earth', 'φωτογραφίες της Γης'),
+			get_epic_imagery_by_date: nasaTool('photos of Earth', 'φωτογραφίες της Γης'),
+			get_epic_dates: nasaTool('Earth photo dates', 'τις ημερομηνίες φωτογραφιών της Γης'),
+			get_exoplanet_data: nasaTool('exoplanets', 'τους εξωπλανήτες'),
+			get_mars_rover_photos: nasaTool('Mars photos', 'φωτογραφίες από τον Άρη'),
+			get_mars_rover_manifest: nasaTool('the Mars mission', 'την αποστολή στον Άρη')
 		}
 	}
 };

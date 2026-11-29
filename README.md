@@ -81,7 +81,12 @@ Built on [Open WebUI](https://github.com/open-webui/open-webui), extended with c
       <i>"Pause the YouTube video"</i><br><br>
       Volume and playback in any Windows app, with a volume limit.
     </td>
-    <td width="33%"></td>
+    <td width="33%" valign="top">
+      <h3>🚀 <a href="mcp-servers/nasa/">NASA</a></h3>
+      <i>"Which asteroids pass near Earth today?"</i><br>
+      <i>"Show me Earth from space"</i><br><br>
+      Asteroids, space weather, Mars rovers, planets of other stars and pictures. Read-only.
+    </td>
   </tr>
 </table>
 
@@ -167,13 +172,14 @@ flowchart LR
 
 With local models, your chats and tool results stay on your computer. Connecting a cloud service is your choice, and it receives the data it needs:
 
-| You use                | What leaves your computer                           |
-| ---------------------- | --------------------------------------------------- |
-| Local model            | Nothing from the chat itself                        |
-| Hosted model           | The chat, including tool results such as file names |
-| Spotify Web API        | Searches and playback commands                      |
-| Weather                | The place name and its coordinates                  |
-| Open in Gmail, Outlook | The draft, when you click the button                |
+| You use                | What leaves your computer                                      |
+| ---------------------- | -------------------------------------------------------------- |
+| Local model            | Nothing from the chat itself                                   |
+| Hosted model           | The chat, including tool results such as file names            |
+| Spotify Web API        | Searches and playback commands                                 |
+| Weather                | The place name and its coordinates                             |
+| NASA                   | What the question names (date, place, planet) and your API key |
+| Open in Gmail, Outlook | The draft, when you click the button                           |
 
 > [!TIP]
 > Use a local model with File Finder, Email and PC Specs when the content is private.
@@ -215,7 +221,7 @@ llm-workspace/
 ├── mcp-servers/        custom MCP servers, one folder each
 │   ├── spotify/        notifications/   pc-specs/
 │   ├── weather/        file-finder/     email/
-│   └── focus/          media-control/
+│   └── focus/          media-control/   nasa/
 ├── models/             custom Ollama models (gemma3-tools)
 ├── src/  backend/      the Open WebUI application this project builds on
 ├── docker/             optional Docker Compose setups from Open WebUI
@@ -226,7 +232,7 @@ llm-workspace/
 
 ## 🧭 Roadmap
 
-- [x] Custom MCP servers for music, reminders, specs, weather, files, email, focus and media
+- [x] Custom MCP servers for music, reminders, specs, weather, files, email, focus, media and NASA data
 - [x] Tool calling for Gemma 3
 - [x] Interactive tool cards inside the chat
 - [x] CI for the MCP servers
@@ -239,6 +245,7 @@ llm-workspace/
 - **Open WebUI**: this project is built on [Open WebUI](https://github.com/open-webui/open-webui), created by [Timothy Jaeryang Baek](https://github.com/tjbck) and maintained by Open WebUI Inc. and its contributors. It includes code under the Open WebUI License, which requires preserving the Open WebUI branding, and prior contributions under their original licenses. See [LICENSE](./LICENSE), [LICENSE_NOTICE](./LICENSE_NOTICE) and [LICENSE_HISTORY](./LICENSE_HISTORY).
 - **Svelte Bits**: animated components by [David Haz](https://github.com/DavidHDev/svelte-bits), used under the MIT + Commons Clause license. See [`LICENSE.md`](./src/lib/components/svelte-bits/LICENSE.md).
 - **Open-Meteo**: weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **NASA**: the NASA server is based on [nasa-mcp](https://github.com/AnCode666/nasa-mcp) by Andrés Corbal Debén ([MIT](./mcp-servers/nasa/LICENSE)) and uses [NASA Open APIs](https://api.nasa.gov).
 
 <div align="center">
 <br>

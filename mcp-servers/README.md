@@ -12,6 +12,7 @@ Custom [Model Context Protocol](https://modelcontextprotocol.io) servers that gi
 | [`email/`](email/)                 | **Email** (drafts only, you send)           | `draft_email`                                                                                               | 8771 |
 | [`focus/`](focus/)                 | **Focus** (calls Spotify and Notifications) | `start_focus`, `focus_status`, `stop_focus`                                                                 | 8772 |
 | [`media-control/`](media-control/) | **Media Control** (Windows)                 | `now_playing`, `set_volume`, `media`, `search_youtube`, `lock_pc`                                           | 8773 |
+| [`nasa/`](nasa/)                   | **NASA** (read-only)                        | 21 tools: asteroids, space weather, Earth, Mars rovers, exoplanets, picture of the day                      | 8774 |
 
 ## How it fits together
 

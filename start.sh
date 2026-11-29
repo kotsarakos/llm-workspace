@@ -7,6 +7,9 @@ cd "$(dirname "$0")"
 
 # Optional config: workspace.env overrides the defaults below.
 if [[ -f workspace.env ]]; then set -a; . ./workspace.env; set +a; fi
+# Secrets go only to the server that needs them, not to everything started from here.
+nasa_api_key="${NASA_API_KEY:-}"
+unset NASA_API_KEY
 PORT="${LLM_WORKSPACE_PORT:-3000}"
 MODEL="${LLM_MODEL:-qwen3:4b}"
 OLLAMA_URL="${OLLAMA_BASE_URL:-http://host.docker.internal:11434}"
@@ -18,6 +21,7 @@ export FILE_FINDER_MCP_PORT="${FILE_FINDER_MCP_PORT:-8770}"
 export EMAIL_MCP_PORT="${EMAIL_MCP_PORT:-8771}"
 export FOCUS_MCP_PORT="${FOCUS_MCP_PORT:-8772}"
 export MEDIA_CONTROL_MCP_PORT="${MEDIA_CONTROL_MCP_PORT:-8773}"
+export NASA_MCP_PORT="${NASA_MCP_PORT:-8774}"
 # Web UI origins allowed to read the Spotify mini player data.
 export SPOTIFY_MCP_CORS_ORIGINS="${SPOTIFY_MCP_CORS_ORIGINS:-http://localhost:${PORT},http://127.0.0.1:${PORT}}"
 IMAGE=llm-workspace
@@ -81,6 +85,7 @@ start_mcp file-finder "$FILE_FINDER_MCP_PORT"
 start_mcp email "$EMAIL_MCP_PORT"
 start_mcp focus "$FOCUS_MCP_PORT"
 start_mcp media-control "$MEDIA_CONTROL_MCP_PORT"
+NASA_API_KEY="$nasa_api_key" start_mcp nasa "$NASA_MCP_PORT"
 
 # Tool servers llm-workspace connects to automatically (applied on first start of a fresh install).
 TOOL_SERVERS=$(cat <<JSON
@@ -99,7 +104,9 @@ TOOL_SERVERS=$(cat <<JSON
  {"type":"mcp","url":"http://host.docker.internal:${FOCUS_MCP_PORT}/mcp","path":"","auth_type":"none","key":"",
   "config":{"enable":true},"info":{"id":"focus","name":"Focus","description":"Focus sessions with music and a countdown"}},
  {"type":"mcp","url":"http://host.docker.internal:${MEDIA_CONTROL_MCP_PORT}/mcp","path":"","auth_type":"none","key":"",
-  "config":{"enable":true},"info":{"id":"media-control","name":"Media Control","description":"Volume, playback in any app and screen lock"}}]
+  "config":{"enable":true},"info":{"id":"media-control","name":"Media Control","description":"Volume, playback in any app and screen lock"}},
+ {"type":"mcp","url":"http://host.docker.internal:${NASA_MCP_PORT}/mcp","path":"","auth_type":"none","key":"",
+  "config":{"enable":true},"info":{"id":"nasa","name":"NASA","description":"Asteroids, space weather, Mars, planets and pictures from NASA"}}]
 JSON
 )
 

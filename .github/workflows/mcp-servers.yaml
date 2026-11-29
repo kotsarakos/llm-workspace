@@ -28,7 +28,17 @@ jobs:
       fail-fast: false
       matrix:
         server:
-          [spotify, notifications, pc-specs, weather, file-finder, email, focus, media-control]
+          [
+            spotify,
+            notifications,
+            pc-specs,
+            weather,
+            file-finder,
+            email,
+            focus,
+            media-control,
+            nasa
+          ]
     defaults:
       run:
         working-directory: mcp-servers/${{ matrix.server }}
