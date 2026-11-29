@@ -44,7 +44,7 @@ class FakeApi:
         self.results = list(results)
         self.playing = playing
         self.active_device = active_device
-        self._devices = devices if devices is not None else [Device("pc1", "My-PC", "Computer", False)]
+        self._devices = devices if devices is not None else [Device("pc1", "My-PC", "Computer")]
         self.calls = []
 
     def _cmd(self, name, *args):
@@ -193,7 +193,7 @@ def test_play_music_without_active_device_plays_on_computer():
     """Regression: 404 NO_ACTIVE_DEVICE only opened the track page instead of playing."""
     api = FakeApi(
         active_device=False,
-        devices=[Device("ph", "My-Phone", "Smartphone", False), Device("pc1", "My-PC", "Computer", False)],
+        devices=[Device("ph", "My-Phone", "Smartphone"), Device("pc1", "My-PC", "Computer")],
     )
     svc, desk = make(api)
     assert svc.play("song") == "Playing Song — Artist on My-PC."

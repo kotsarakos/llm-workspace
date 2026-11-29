@@ -54,8 +54,6 @@
 		md: 'h-11 px-[22px] text-[15px]',
 		lg: 'h-[52px] px-7 text-[17px]'
 	};
-	const GLOW =
-		'inset_0_1px_0_rgba(255,255,255,0.06),0_10px_32px_-6px_color-mix(in_srgb,var(--hb-fill)_70%,transparent)';
 	const LABEL_SPAN =
 		'[grid-area:1/1] inline-flex items-center gap-2 whitespace-nowrap [transition:opacity_200ms_ease,filter_200ms_ease]';
 

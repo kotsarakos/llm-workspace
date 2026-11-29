@@ -52,7 +52,6 @@ class Device:
     id: str
     name: str
     type: str
-    is_active: bool
 
 
 @dataclass(frozen=True)
@@ -125,9 +124,7 @@ class SpotifyWebApi:
 
     def devices(self) -> list[Device]:
         raw = self._sp.devices().get("devices") or []
-        return [
-            Device(d["id"], d.get("name", ""), d.get("type", ""), bool(d.get("is_active"))) for d in raw if d.get("id")
-        ]
+        return [Device(d["id"], d.get("name", ""), d.get("type", "")) for d in raw if d.get("id")]
 
     def play(self, item: Item | None = None, device_id: str | None = None) -> None:
         if item is None:
