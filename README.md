@@ -69,6 +69,13 @@ Built on [Open WebUI](https://github.com/open-webui/open-webui), extended with c
       Prepares a draft inside the chat. Only you can send it.
     </td>
   </tr>
+  <tr>
+    <td colspan="3" valign="top">
+      <h3>🎯 <a href="mcp-servers/focus/">Focus</a></h3>
+      <i>"Focus for 25 minutes with jazz"</i><br><br>
+      Music, a live countdown in the chat and a notification at the end. An MCP server that calls the Spotify and Notifications servers.
+    </td>
+  </tr>
 </table>
 
 ### The model writes, you decide
@@ -90,6 +97,7 @@ flowchart LR
     W <-->|chat + tool schemas| L["Local models<br/>Ollama"]
     W <-.->|optional| C["Hosted models"]
     W -->|MCP · Streamable HTTP| M["MCP servers<br/>Python · localhost"]
+    M -->|Focus calls Spotify<br/>and Notifications| M
     M --> D["Your computer<br/>apps · files · notifications"]
     M -.-> A["Web APIs<br/>Spotify · Open-Meteo"]
 
@@ -199,7 +207,8 @@ To change ports, the model or connect the Spotify Web API: `cp workspace.env.exa
 llm-workspace/
 ├── mcp-servers/        custom MCP servers, one folder each
 │   ├── spotify/        notifications/   pc-specs/
-│   └── weather/        file-finder/     email/
+│   ├── weather/        file-finder/     email/
+│   └── focus/
 ├── models/             custom Ollama models (gemma3-tools)
 ├── src/  backend/      the Open WebUI application this project builds on
 ├── docker/             optional Docker Compose setups from Open WebUI
@@ -210,7 +219,7 @@ llm-workspace/
 
 ## 🧭 Roadmap
 
-- [x] Custom MCP servers for music, reminders, specs, weather, files and email
+- [x] Custom MCP servers for music, reminders, specs, weather, files, email and focus
 - [x] Tool calling for Gemma 3
 - [x] Interactive tool cards inside the chat
 - [x] CI for the MCP servers

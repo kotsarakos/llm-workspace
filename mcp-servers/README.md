@@ -2,14 +2,15 @@
 
 Custom [Model Context Protocol](https://modelcontextprotocol.io) servers that give llm-workspace's local models tools to act on your computer. `./start.sh` (repo root) starts every server. A fresh install connects them to the web UI automatically; an existing install keeps its saved connections, so add a new server once in the admin settings (see its README).
 
-| Folder                             | MCP server                        | Tools                                                                                                       | Port |
-| ---------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---- |
-| [`spotify/`](spotify/)             | **Spotify**                       | `open_spotify`, `close_spotify`, `restart_spotify`, `playback`, `search_music`, `play_music`, `now_playing` | 8765 |
-| [`notifications/`](notifications/) | **Notifications**                 | `notify`, `set_reminder`, `list_reminders`, `cancel_reminder`                                               | 8767 |
-| [`pc-specs/`](pc-specs/)           | **PC Specs** (read-only)          | `get_pc_specs`                                                                                              | 8768 |
-| [`weather/`](weather/)             | **Weather** (read-only)           | `get_weather`                                                                                               | 8769 |
-| [`file-finder/`](file-finder/)     | **File Finder** (read-only)       | `find_file`                                                                                                 | 8770 |
-| [`email/`](email/)                 | **Email** (drafts only, you send) | `draft_email`                                                                                               | 8771 |
+| Folder                             | MCP server                                  | Tools                                                                                                       | Port |
+| ---------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---- |
+| [`spotify/`](spotify/)             | **Spotify**                                 | `open_spotify`, `close_spotify`, `restart_spotify`, `playback`, `search_music`, `play_music`, `now_playing` | 8765 |
+| [`notifications/`](notifications/) | **Notifications**                           | `notify`, `set_reminder`, `list_reminders`, `cancel_reminder`                                               | 8767 |
+| [`pc-specs/`](pc-specs/)           | **PC Specs** (read-only)                    | `get_pc_specs`                                                                                              | 8768 |
+| [`weather/`](weather/)             | **Weather** (read-only)                     | `get_weather`                                                                                               | 8769 |
+| [`file-finder/`](file-finder/)     | **File Finder** (read-only)                 | `find_file`                                                                                                 | 8770 |
+| [`email/`](email/)                 | **Email** (drafts only, you send)           | `draft_email`                                                                                               | 8771 |
+| [`focus/`](focus/)                 | **Focus** (calls Spotify and Notifications) | `start_focus`, `focus_status`, `stop_focus`                                                                 | 8772 |
 
 ## How it fits together
 

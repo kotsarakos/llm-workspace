@@ -16,6 +16,7 @@ export PC_SPECS_MCP_PORT="${PC_SPECS_MCP_PORT:-8768}"
 export WEATHER_MCP_PORT="${WEATHER_MCP_PORT:-8769}"
 export FILE_FINDER_MCP_PORT="${FILE_FINDER_MCP_PORT:-8770}"
 export EMAIL_MCP_PORT="${EMAIL_MCP_PORT:-8771}"
+export FOCUS_MCP_PORT="${FOCUS_MCP_PORT:-8772}"
 # Web UI origins allowed to read the Spotify mini player data.
 export SPOTIFY_MCP_CORS_ORIGINS="${SPOTIFY_MCP_CORS_ORIGINS:-http://localhost:${PORT},http://127.0.0.1:${PORT}}"
 IMAGE=llm-workspace
@@ -77,6 +78,7 @@ start_mcp pc-specs "$PC_SPECS_MCP_PORT"
 start_mcp weather "$WEATHER_MCP_PORT"
 start_mcp file-finder "$FILE_FINDER_MCP_PORT"
 start_mcp email "$EMAIL_MCP_PORT"
+start_mcp focus "$FOCUS_MCP_PORT"
 
 # Tool servers llm-workspace connects to automatically (applied on first start of a fresh install).
 TOOL_SERVERS=$(cat <<JSON
@@ -91,7 +93,9 @@ TOOL_SERVERS=$(cat <<JSON
  {"type":"mcp","url":"http://host.docker.internal:${FILE_FINDER_MCP_PORT}/mcp","path":"","auth_type":"none","key":"",
   "config":{"enable":true},"info":{"id":"file-finder","name":"File Finder","description":"Find where files are saved"}},
  {"type":"mcp","url":"http://host.docker.internal:${EMAIL_MCP_PORT}/mcp","path":"","auth_type":"none","key":"",
-  "config":{"enable":true},"info":{"id":"email","name":"Email","description":"Prepare email drafts for you to review and send"}}]
+  "config":{"enable":true},"info":{"id":"email","name":"Email","description":"Prepare email drafts for you to review and send"}},
+ {"type":"mcp","url":"http://host.docker.internal:${FOCUS_MCP_PORT}/mcp","path":"","auth_type":"none","key":"",
+  "config":{"enable":true},"info":{"id":"focus","name":"Focus","description":"Focus sessions with music and a countdown"}}]
 JSON
 )
 

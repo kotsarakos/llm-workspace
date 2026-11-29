@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Focus session</title>
+		<style>
+			:root {
+				--text: #27272a;
+				--muted: #71717a;
+				--surface: rgba(139, 92, 246, 0.06);
+				--line: rgba(139, 92, 246, 0.28);
+			}
+			:root[data-theme='dark'] {
+				--text: #f4f4f5;
+				--muted: #a1a1aa;
+				--surface: rgba(139, 92, 246, 0.1);
+				color-scheme: dark;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				padding: 2px;
+				font:
+					15px/1.5 system-ui,
+					sans-serif;
+				color: var(--text);
+				background: transparent;
+			}
+			#card {
+				display: flex;
+				gap: 20px;
+				align-items: center;
+				border: 1px solid var(--line);
+				border-radius: 16px;
+				background: var(--surface);
+				padding: 16px 18px;
+			}
+			#card[hidden] {
+				display: none;
+			}
+			.ring {
+				position: relative;
+				flex: 0 0 112px;
+				height: 112px;
+			}
+			svg {
+				width: 100%;
+				height: 100%;
+				transform: rotate(-90deg);
+			}
+			circle {
+				fill: none;
+				stroke-width: 7;
+				stroke: var(--line);
+			}
+			#arc {
+				stroke: #8b5cf6;
+				stroke-linecap: round;
+				transition: stroke-dashoffset 0.9s linear;
+			}
+			#time {
+				position: absolute;
+				inset: 0;
+				display: grid;
+				place-items: center;
+				font-size: 23px;
+				font-weight: 600;
+				font-variant-numeric: tabular-nums;
+			}
+			#info {
+				min-width: 0;
+			}
+			h1 {
+				font-size: 15px;
+				margin: 0;
+			}
+			p {
+				margin: 2px 0 0;
+				font-size: 13px;
+				color: var(--muted);
+				overflow-wrap: anywhere;
+			}
+			button {
+				font: inherit;
+				font-size: 14px;
+				padding: 5px 14px;
+				margin-top: 10px;
+				border-radius: 10px;
+				border: 1px solid #8b5cf6;
+				color: inherit;
+				background: transparent;
+				cursor: pointer;
+			}
+			button:disabled {
+				opacity: 0.5;
+				cursor: default;
+			}
+			@media (prefers-reduced-motion: reduce) {
+				#arc {
+					transition: none;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div id="card" hidden>
+			<div class="ring">
+				<svg viewBox="0 0 112 112" aria-hidden="true">
+					<circle cx="56" cy="56" r="50" />
+					<circle id="arc" cx="56" cy="56" r="50" pathLength="1" stroke-dasharray="1" />
+				</svg>
+				<div id="time" role="timer"></div>
+			</div>
+			<div id="info">
+				<h1 id="title" role="status"></h1>
+				<p id="task"></p>
+				<p id="until"></p>
+				<button type="button" id="stop">Stop</button>
+			</div>
+		</div>
+		<script>
+			const REFRESH = 10000; // how often to check that the session was not stopped elsewhere
+			const $ = (id) => document.getElementById(id);
+			let session = null;
+			let state = 'running';
+			let timer;
+			let refresher;
+
+			// --- MCP Apps messages to and from the chat ----------------------------
+			let nextId = 1;
+			const waiting = new Map();
+			const post = (message) => parent.postMessage({ jsonrpc: '2.0', ...message }, '*');
+			const notify = (method, params) => post({ method, params });
+			const request = (method, params) =>
+				new Promise((resolve, reject) => {
+					waiting.set(nextId, { resolve, reject });
+					post({ id: nextId++, method, params });
+				});
+			const setTheme = (context) => {
+				if (context?.theme) document.documentElement.dataset.theme = context.theme;
+			};
+
+			// --- Drawing -----------------------------------------------------------
+			const TITLES = {
+				running: 'Focus session',
+				done: 'Session finished',
+				stopped: 'Session stopped'
+			};
+
+			function draw() {
+				const left = Math.max(0, Math.ceil((session.endsAt - Date.now()) / 1000));
+				if (state === 'running' && left === 0) finish('done');
+				const running = state === 'running';
+				const minutes = Math.floor(left / 60);
+				$('time').textContent = running
+					? minutes + ':' + String(left % 60).padStart(2, '0')
+					: state === 'done'
+						? '✓'
+						: '–';
+				const total = session.minutes * 60;
+				$('arc').style.strokeDashoffset = running
+					? Math.max(0, 1 - left / total)
+					: state === 'done'
+						? 0
+						: 1;
+				if ($('title').textContent !== TITLES[state]) $('title').textContent = TITLES[state];
+				$('task').textContent = session.task;
+				const end = new Date(session.endsAt).toLocaleTimeString([], {
+					hour: '2-digit',
+					minute: '2-digit'
+				});
+				$('until').textContent = session.minutes + ' min' + (running ? ', until ' + end : '');
+				$('stop').hidden = !running;
+			}
+
+			function resize() {
+				notify('ui/notifications/size-changed', { height: Math.ceil($('card').offsetHeight) + 6 });
+			}
+
+			function finish(result) {
+				state = result;
+				clearInterval(timer);
+				clearInterval(refresher);
+			}
+
+			// --- Checking the server -----------------------------------------------
+			async function refresh() {
+				let current;
+				try {
+					const result = await request('resources/read', { uri: 'focus://session' });
+					current = JSON.parse(result.contents[0].text);
+				} catch {
+					return; // server not reachable: keep counting
+				}
+				if (state !== 'running' || current.id === session.id) return;
+				finish(Date.now() >= session.endsAt - 2000 ? 'done' : 'stopped');
+				draw();
+				resize();
+			}
+
+			function show(result) {
+				const found = result?._meta?.['llm-workspace/focus'];
+				if (!found) return;
+				finish('running');
+				session = found;
+				$('card').hidden = false;
+				draw();
+				resize();
+				if (state !== 'running') return;
+				timer = setInterval(draw, 1000);
+				refresher = setInterval(() => document.hidden || refresh(), REFRESH);
+				refresh();
+			}
+
+			addEventListener('message', ({ source, data }) => {
+				if (source !== parent || data?.jsonrpc !== '2.0') return;
+				if (data.method === 'ui/notifications/tool-result') show(data.params);
+				else if (data.method === 'ui/notifications/host-context-changed') setTheme(data.params);
+				else if (data.method && data.id !== undefined) {
+					const known = data.method === 'ui/resource-teardown' || data.method === 'ping';
+					if (data.method === 'ui/resource-teardown') finish(state);
+					post(
+						known
+							? { id: data.id, result: {} }
+							: { id: data.id, error: { code: -32601, message: 'Method not found' } }
+					);
+				} else if (waiting.has(data.id)) {
+					const { resolve, reject } = waiting.get(data.id);
+					waiting.delete(data.id);
+					if (data.error) reject(new Error(data.error.message));
+					else resolve(data.result);
+				}
+			});
+
+			$('stop').addEventListener('click', async () => {
+				$('stop').disabled = true;
+				try {
+					// llm-workspace runs this call at once; other hosts may ask first.
+					await request('tools/call', {
+						name: 'stop_focus',
+						arguments: { session_id: session.id }
+					});
+					await refresh();
+				} catch {
+					// cancelled, or the server is not reachable: the session goes on
+				}
+				$('stop').disabled = false;
+			});
+			addEventListener('resize', resize);
+
+			request('ui/initialize', {
+				appInfo: { name: 'focus-session', version: '1.0.0' },
+				appCapabilities: {},
+				protocolVersion: '2026-01-26'
+			}).then((result) => {
+				setTheme(result.hostContext);
+				notify('ui/notifications/initialized', {});
+			});
+		</script>
+	</body>
+</html>

@@ -20,6 +20,7 @@
 	import Spinner from '$lib/components/common/Spinner.svelte';
 	import { injectCsp } from '$lib/utils/csp';
 	import { getChatContext } from '$lib/components/chat/context';
+	import { APP_TOOLS_WITHOUT_CONFIRMATION } from '$lib/components/llm-workspace/config';
 
 	export let app: MCPAppEmbed;
 	const { saveAs } = fileSaver;
@@ -143,7 +144,10 @@
 				AbortSignal.timeout(120000)
 			]);
 			const text = `${app.server_id}: ${name}\n${JSON.stringify(args ?? {}, null, 2)}`;
-			if (!(await requestConfirmation($i18n.t('Tool call'), text, signal)))
+			if (
+				!APP_TOOLS_WITHOUT_CONFIRMATION.has(`${app.server_id}:${name}`) &&
+				!(await requestConfirmation($i18n.t('Tool call'), text, signal))
+			)
 				throw new Error('Tool call cancelled');
 			return rpc('tools/call', { name, arguments: args ?? {} }, signal);
 		};
