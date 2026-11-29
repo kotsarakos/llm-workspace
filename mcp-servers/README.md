@@ -11,7 +11,7 @@ Custom [Model Context Protocol](https://modelcontextprotocol.io) servers that gi
 | [`file-finder/`](file-finder/)     | **File Finder** (read-only)                 | `find_file`                                                                                                 | 8770 |
 | [`email/`](email/)                 | **Email** (drafts only, you send)           | `draft_email`                                                                                               | 8771 |
 | [`focus/`](focus/)                 | **Focus** (calls Spotify and Notifications) | `start_focus`, `focus_status`, `stop_focus`                                                                 | 8772 |
-| [`media-control/`](media-control/) | **Media Control** (Windows)                 | `now_playing`, `set_volume`, `media`, `lock_pc`                                                             | 8773 |
+| [`media-control/`](media-control/) | **Media Control** (Windows)                 | `now_playing`, `set_volume`, `media`, `search_youtube`, `lock_pc`                                           | 8773 |
 
 ## How it fits together
 

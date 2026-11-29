@@ -1,8 +1,9 @@
 import logging
+import re
 
 import pytest
 
-from media_control_mcp import server
+from media_control_mcp import server, windows
 from media_control_mcp.config import Settings
 from media_control_mcp.service import MediaService, find_app, friendly
 from media_control_mcp.windows import ControlError
@@ -46,6 +47,9 @@ class FakeWindows:
         if not self.media:
             return {"error": "no_media"}
         return {"app": self.media[0]["app"], "was_playing": self.media[0]["playing"], "done": self.allowed}
+
+    def search(self, _):
+        return {"done": True}
 
     def lock(self, _):
         return {"done": self.locks}
@@ -180,6 +184,40 @@ def test_media_problems(service, win):
     assert "No app is playing" in service.media("pause")
 
 
+# The same rule as in control.ps1.
+ADDRESS = re.compile(r"https://www\.youtube\.com/results\?search_query=[A-Za-z0-9%._~-]{1,1200}")
+
+
+@pytest.mark.parametrize(
+    "query, encoded",
+    [
+        ("RAG explained", "RAG%20explained"),
+        ("μουσική", "%CE%BC%CE%BF%CF%85%CF%83%CE%B9%CE%BA%CE%AE"),
+        ("a&b=c#d?e/../f", "a%26b%3Dc%23d%3Fe%2F..%2Ff"),
+        ("'; calc; \"", "%27%3B%20calc%3B%20%22"),
+        ("x\ny", "x%20y"),
+    ],
+)
+def test_search_only_opens_youtube(service, win, query, encoded):
+    service.search_youtube(query)
+    url = win.requests[-1]["url"]
+    assert ADDRESS.fullmatch(url) and url.endswith("=" + encoded)
+
+
+def test_longest_search_is_still_allowed(service, win):
+    assert "nothing plays yet" in service.search_youtube("😀" * 100)
+    assert ADDRESS.fullmatch(win.requests[-1]["url"])
+
+
+@pytest.mark.parametrize("query", ["", " \n ", "\ud800", "x" * 101])
+def test_bad_search_opens_nothing(service, win, query):
+    assert service.search_youtube(query).startswith("Failed") and not win.requests
+
+
+def test_script_uses_the_same_address_rule():
+    assert ADDRESS.pattern in windows._SCRIPT
+
+
 def test_lock(service, win):
     assert service.lock_pc() == "The computer is locked."
     win.locks = False
@@ -196,7 +234,7 @@ def test_titles_are_not_logged(service, caplog):
 @pytest.mark.anyio
 async def test_tools(anyio_backend):
     tools = {t.name: t for t in await server.server.list_tools()}
-    assert set(tools) == {"now_playing", "set_volume", "media", "lock_pc"}
+    assert set(tools) == {"now_playing", "set_volume", "media", "search_youtube", "lock_pc"}
 
 
 def test_defaults_need_no_configuration():

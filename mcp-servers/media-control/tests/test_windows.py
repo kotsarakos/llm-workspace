@@ -44,8 +44,12 @@ def test_command_is_always_the_same():
 
 def test_script_cannot_run_other_things():
     script = windows._SCRIPT
-    for word in ("Start-Process", "Invoke-Expression", "iex ", "Stop-Computer", "Restart-Computer", "Stop-Process"):
+    for word in ("Invoke-Expression", "iex ", "Stop-Computer", "Restart-Computer", "Stop-Process"):
         assert word.lower() not in script.lower()
+    # It opens exactly one thing, right after checking the address.
+    assert script.count("Start-Process") == 1
+    check, opened = script.split("Start-Process")
+    assert "throw 'address not allowed' }" in check.splitlines()[-2] and opened.startswith(" $request.url")
 
 
 def test_answer_is_read(monkeypatch):

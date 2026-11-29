@@ -191,6 +191,12 @@ switch ($request.op) {
     }
     Answer @{ app = $session.SourceAppUserModelId; was_playing = $was; done = $done }
   }
+  'search' {
+    # The only address this script can open: a YouTube search, with the words percent-encoded.
+    if ($request.url -cnotmatch '\Ahttps://www\.youtube\.com/results\?search_query=[A-Za-z0-9%._~-]{1,1200}\z') { throw 'address not allowed' }
+    Start-Process $request.url
+    Answer @{ done = $true }
+  }
   'lock' {
     Add-Type -TypeDefinition $code
     Answer @{ done = [Screen]::LockWorkStation() }

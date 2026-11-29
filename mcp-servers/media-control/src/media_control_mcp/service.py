@@ -7,6 +7,7 @@ import logging
 import re
 from collections.abc import Callable
 from typing import Any, Literal
+from urllib.parse import quote
 
 from media_control_mcp.windows import ControlError
 
@@ -17,6 +18,7 @@ MediaAction = Literal["play", "pause", "next", "previous"]
 
 DEFAULT_STEP = 10
 MAX_TITLE = 120
+MAX_SEARCH = 100
 
 
 def safe(fn: Callable[..., str]) -> Callable[..., str]:
@@ -134,6 +136,17 @@ class MediaService:
         if action == "pause":
             return f"Paused {name}." if answer["was_playing"] else f"{name} is already paused."
         return f"Skipped to the {action} one in {name}."
+
+    @safe
+    def search_youtube(self, query: str) -> str:
+        query = " ".join("".join(c if c.isprintable() else " " for c in query).split())
+        if not query:
+            raise ControlError("Give the words to search for.")
+        if len(query) > MAX_SEARCH:
+            raise ControlError(f"The search is too long (max {MAX_SEARCH} characters).")
+        url = "https://www.youtube.com/results?search_query=" + quote(query, safe="", errors="replace")
+        self._run({"op": "search", "url": url})
+        return f"Opened the YouTube results for '{query}' in the browser. The user picks the video: nothing plays yet."
 
     @safe
     def lock_pc(self) -> str:

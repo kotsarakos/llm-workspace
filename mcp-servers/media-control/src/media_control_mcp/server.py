@@ -60,12 +60,23 @@ def set_volume(action: VolumeAction, percent: int | None = None, app: str = "") 
     description=(
         "Play, pause or skip what is already open in any app, such as a video in the browser. action: 'play', "
         "'pause', 'next' or 'previous'. app: leave empty for whatever is playing, or an app such as 'chrome'. "
-        "It cannot search for or open something new."
+        "To find a new video use search_youtube."
     ),
     annotations=_hints("Media playback"),
 )
 def media(action: MediaAction, app: str = "") -> str:
     return get_service().media(action, app)
+
+
+@server.tool(
+    description=(
+        "Find a video: opens the YouTube results in the user's browser, where the user picks one. "
+        "It does not play by itself. query: the words to search for. Example: query='RAG explained'."
+    ),
+    annotations=ToolAnnotations(title="Search YouTube", readOnlyHint=False, destructiveHint=False, openWorldHint=True),
+)
+def search_youtube(query: str) -> str:
+    return get_service().search_youtube(query)
 
 
 @server.tool(

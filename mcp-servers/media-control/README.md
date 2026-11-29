@@ -6,12 +6,13 @@ No account, API key or configuration needed. Needs Windows with WSL.
 
 ## Tools
 
-| Tool          | Arguments                                                                     | What it does                                         |
-| ------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `now_playing` | –                                                                             | What plays in which app, the volume, apps with sound |
-| `set_volume`  | `action` (`set`, `up`, `down`, `mute`, `unmute`), `percent`, `app` (optional) | Volume of the computer or of one app                 |
-| `media`       | `action` (`play`, `pause`, `next`, `previous`), `app` (optional)              | Controls what is already open                        |
-| `lock_pc`     | –                                                                             | Locks the screen, nothing is closed                  |
+| Tool             | Arguments                                                                     | What it does                                         |
+| ---------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `now_playing`    | –                                                                             | What plays in which app, the volume, apps with sound |
+| `set_volume`     | `action` (`set`, `up`, `down`, `mute`, `unmute`), `percent`, `app` (optional) | Volume of the computer or of one app                 |
+| `media`          | `action` (`play`, `pause`, `next`, `previous`), `app` (optional)              | Controls what is already open                        |
+| `search_youtube` | `query`                                                                       | Opens YouTube results in the browser                 |
+| `lock_pc`        | –                                                                             | Locks the screen, nothing is closed                  |
 
 ## Run
 
@@ -42,7 +43,7 @@ One fixed PowerShell script uses the official Windows interfaces: Core Audio for
 ## Good to know
 
 - A website is controlled through its browser: YouTube is `chrome`, `firefox`... All tabs of a browser share one volume.
-- It cannot search for or open a song. Use the [Spotify](../spotify/) server for that.
+- `search_youtube` opens the results page in your default browser and you pick the video. To play a song by name, use the [Spotify](../spotify/) server.
 - An app name must match one app. An unclear one is never guessed, the model asks you.
 - An app appears only when it reports its media or sound to Windows.
 
@@ -59,10 +60,11 @@ Environment variables, `workspace.env` (repo root) or `mcp-servers/media-control
 ## Safety and privacy
 
 - The script is fixed. Requests travel as base64 JSON and are used only as data (injection is covered by tests).
-- It cannot shut down, restart, open or close anything.
+- It cannot shut down, restart or close anything, and the only thing it opens is a YouTube search. The script checks the address again before opening it.
 - The model cannot raise the system volume above `MEDIA_MAX_VOLUME`.
 - **With a cloud model, titles from `now_playing` are sent to that model's provider.** Titles come from web pages, so they are shortened to one line.
-- Titles are not logged. Listens on `127.0.0.1` only, with DNS-rebinding protection.
+- YouTube searches go to Google, from your browser and your account there.
+- Titles and searches are not logged. Listens on `127.0.0.1` only, with DNS-rebinding protection.
 
 ## Tests
 
