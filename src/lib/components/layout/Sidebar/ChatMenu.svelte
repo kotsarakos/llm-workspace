@@ -30,6 +30,7 @@
 	import ShareIcon from './icons/Share.svelte';
 	import TrashIcon from './icons/Trash.svelte';
 	import ChatCheckIcon from '$lib/components/icons/ChatCheck.svelte';
+	import CheckBoxIcon from '$lib/components/icons/CheckBox.svelte';
 
 	const i18n = getContext('i18n');
 	setContext('exporting', true);
@@ -44,6 +45,8 @@
 	export let onOpen: () => void = () => {};
 	export let onClose: Function;
 	export let markUnreadHandler: Function = () => {};
+	// llm-workspace: set where several chats can be selected (the sidebar).
+	export let selectHandler: (() => void) | null = null;
 
 	export let chatId = '';
 	export let archived = false;
@@ -244,6 +247,21 @@
 				<EditPencilIcon className="size-3.5" strokeWidth="1.5" />
 				<div class="flex items-center">{$i18n.t('Rename')}</div>
 			</button>
+
+			{#if selectHandler}
+				<button
+					role="menuitem"
+					draggable="false"
+					class="flex h-[1.6875rem] gap-2 items-center rounded-xl px-2 text-[0.8125rem] cursor-pointer hover:bg-base-100 dark:hover:bg-base-900 w-full"
+					on:click={() => {
+						show = false;
+						selectHandler?.();
+					}}
+				>
+					<CheckBoxIcon className="size-3.5" />
+					<div class="flex items-center">{$i18n.t('Select')}</div>
+				</button>
+			{/if}
 
 			{#if !readonly}
 				<button

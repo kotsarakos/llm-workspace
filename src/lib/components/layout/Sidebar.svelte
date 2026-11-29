@@ -126,6 +126,7 @@
 	import Dropdown from '../common/Dropdown.svelte';
 	import DropdownMenu from '../common/DropdownMenu.svelte';
 	import CheckIcon from '../icons/Check.svelte';
+	import CheckBoxIcon from '$lib/components/icons/CheckBox.svelte';
 	import ChevronRight from '../icons/ChevronRight.svelte';
 	import DropdownSub from '../common/DropdownSub.svelte';
 	import ArchiveBoxIcon from '../icons/ArchiveBox.svelte';
@@ -148,6 +149,16 @@
 	const selectedChatIds = writable(new Set<string>());
 	const selectionBusy = writable(false);
 	let selectionAnchor: string | null = null;
+	const visibleChatIds = () => [
+		...new Set(
+			Array.from(navElement?.querySelectorAll<HTMLElement>('[data-sidebar-chat-id]') ?? [])
+				.filter(
+					(element) =>
+						element.getClientRects().length > 0 && element.dataset.sidebarChatReadonly !== 'true'
+				)
+				.map((element) => element.dataset.sidebarChatId!)
+		)
+	];
 	const chatSelection = {
 		ids: selectedChatIds,
 		busy: selectionBusy,
@@ -161,17 +172,7 @@
 		},
 		select(id: string, shift = false) {
 			if ($selectionBusy) return;
-			const visible = [
-				...new Set(
-					Array.from(navElement?.querySelectorAll<HTMLElement>('[data-sidebar-chat-id]') ?? [])
-						.filter(
-							(element) =>
-								element.getClientRects().length > 0 &&
-								element.dataset.sidebarChatReadonly !== 'true'
-						)
-						.map((element) => element.dataset.sidebarChatId!)
-				)
-			];
+			const visible = visibleChatIds();
 			const index = visible.indexOf(id);
 			if (index < 0) return;
 			const next = new Set([...$selectedChatIds].filter((id) => visible.includes(id)));
@@ -188,6 +189,19 @@
 			}
 			if (!shift || start < 0) selectionAnchor = id;
 			selectedChatIds.set(next);
+		},
+		// llm-workspace: every loaded chat of the main list. Pinned chats and chats in folders are
+		// kept for a reason, so they are only selected one by one.
+		selectAll() {
+			if ($selectionBusy) return;
+			const listed = new Set(($chats ?? []).map((chat) => chat.id));
+			const pinned = new Set($pinnedChats.map((chat) => chat.id));
+			selectedChatIds.set(
+				new Set([
+					...$selectedChatIds,
+					...visibleChatIds().filter((id) => listed.has(id) && !pinned.has(id))
+				])
+			);
 		}
 	};
 	let showDeleteSelectedConfirm = false;
@@ -1087,7 +1101,8 @@
 <ConfirmDialog
 	bind:show={showDeleteSelectedConfirm}
 	title={$i18n.t('Delete {{count}} chats?', { count: deleteSelectedIds.length })}
-	confirmLabel={$i18n.t('Delete')}
+	message={$i18n.t('This action cannot be undone. Do you wish to continue?')}
+	holdToConfirm
 	on:confirm={() => applySelectedChatAction('delete', deleteSelectedIds)}
 />
 
@@ -1862,6 +1877,17 @@
 											<CheckIcon className="size-3.5" />
 											<div class="flex items-center">{$i18n.t('Mark all as read')}</div>
 										</button>
+										<!-- llm-workspace: start a multi-selection without knowing Shift+click -->
+										<button
+											class="flex h-[1.6875rem] w-full items-center gap-2 rounded-xl px-2 text-[0.8125rem] select-none cursor-pointer hover:bg-base-100 dark:hover:bg-base-900"
+											on:click={() => {
+												showChatsMenu = false;
+												chatSelection.selectAll();
+											}}
+										>
+											<CheckBoxIcon className="size-3.5" />
+											<div class="flex items-center">{$i18n.t('Select All')}</div>
+										</button>
 									</DropdownMenu>
 								</div>
 							</Dropdown>
@@ -2078,6 +2104,17 @@
 								>{$i18n.t('{{count}} selected', { count: $selectedChatIds.size })}</span
 							>
 							<div class="flex items-center gap-0.5">
+								<Tooltip content={$i18n.t('Select All')}>
+									<button
+										type="button"
+										aria-label={$i18n.t('Select All')}
+										disabled={$selectionBusy}
+										class="flex size-6 items-center justify-center rounded-md hover:bg-base-100 hover:text-base-900 dark:hover:bg-base-900 dark:hover:text-base-100 disabled:opacity-40"
+										on:click={chatSelection.selectAll}
+									>
+										<CheckBoxIcon className="size-3.5" strokeWidth="1.7" />
+									</button>
+								</Tooltip>
 								{#if $visibleControls['chat.archive']}
 									<Tooltip content={$i18n.t('Archive')}>
 										<button

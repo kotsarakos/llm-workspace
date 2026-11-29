@@ -952,6 +952,7 @@
 							showDeleteConfirm = true;
 						}}
 						{markUnreadHandler}
+						selectHandler={chatSelection && !readonly ? () => chatSelection.select(id) : null}
 						onOpen={() => {
 							menuOpen = true;
 							chatMenuOpen = true;
