@@ -18,10 +18,7 @@
 		: places.length > 0 && places.every((place) => place === 'local')
 			? 'local'
 			: null;
-	$: label =
-		location === 'cloud'
-			? pick({ en: 'Cloud', el: 'Cloud' }, $i18n.language)
-			: pick({ en: 'Local', el: 'Τοπικό' }, $i18n.language);
+	$: label = location === 'cloud' ? 'Cloud' : pick({ en: 'Local', el: 'Τοπικό' }, $i18n.language);
 	$: hint =
 		location === 'cloud'
 			? pick(
