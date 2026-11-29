@@ -883,7 +883,7 @@
 					<Tooltip content={$i18n.t('Generate')}>
 						<button
 							aria-label={$i18n.t('Generate')}
-							class="flex size-5 items-center justify-center self-center dark:hover:text-base-0 transition disabled:cursor-not-allowed"
+							class="flex size-6 items-center justify-center self-center dark:hover:text-base-0 transition disabled:cursor-not-allowed"
 							id="generate-title-button"
 							disabled={generating}
 							on:click={() => {
@@ -903,7 +903,7 @@
 						>
 							<button
 								aria-label={archived ? $i18n.t('Unarchive') : $i18n.t('Archive')}
-								class="flex size-5 items-center justify-center self-center dark:hover:text-base-0 transition disabled:cursor-not-allowed"
+								class="flex size-6 items-center justify-center self-center dark:hover:text-base-0 transition disabled:cursor-not-allowed"
 								disabled={archiving}
 								on:click={() => {
 									archiveChatHandler(id);
@@ -919,7 +919,7 @@
 						<Tooltip content={$i18n.t('Delete')}>
 							<button
 								aria-label={$i18n.t('Delete')}
-								class=" self-center dark:hover:text-base-0 transition disabled:cursor-not-allowed"
+								class="flex size-6 items-center justify-center self-center dark:hover:text-base-0 transition disabled:cursor-not-allowed"
 								disabled={deleting}
 								on:click={() => {
 									deleteChatHandler(id);
@@ -972,9 +972,7 @@
 							id="sidebar-chat-menu-{id}"
 							name="sidebar-chat-menu"
 							aria-label={$i18n.t('Chat Menu')}
-							class="flex {($settings?.highContrastMode ?? false)
-								? 'size-6'
-								: 'size-5'} items-center justify-center self-center dark:hover:text-base-0 transition m-0"
+							class="flex size-6 items-center justify-center self-center dark:hover:text-base-0 transition m-0"
 						>
 							<MoreHorizontalIcon className="size-3.5" strokeWidth="2" />
 						</button>

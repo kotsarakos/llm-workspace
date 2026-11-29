@@ -458,7 +458,7 @@ html.high-contrast :is(input, textarea, [contenteditable='true'], .ProseMirror):
 }
 
 /* base-600 is about 3.2:1 on the dark canvas; the light value already passes. */
-html.high-contrast.dark .ProseMirror p.is-editor-empty:first-child::before {
+html.dark .ProseMirror p.is-editor-empty:first-child::before {
 	color: var(--color-base-500);
 }
 
@@ -970,6 +970,26 @@ body {
 
 #note-content-container .ProseMirror {
 	padding-bottom: 2rem; /* space for the bottom toolbar */
+}
+
+/* llm-workspace: muted text bottoms out at WCAG AA (4.5:1) in every mode. base-400 and base-500
+   are 2.1:1 and 2.8:1 in light, base-600 is 3.2:1 in dark. Accessibility Mode below goes further. */
+@layer utilities {
+	html:not(:where(.dark)) :is(.text-base-400, .text-base-500) {
+		color: var(--color-base-600);
+	}
+
+	html.dark :is(.dark\:text-base-600, .dark\:text-base-700) {
+		color: var(--color-base-500);
+	}
+
+	/* Hover states that would land lighter than the new resting colour. */
+	html:not(:where(.dark)) :is(.hover\:text-base-500, .hover\:text-base-600):hover,
+	html:not(:where(.dark))
+		.group:hover
+		:is(.group-hover\:text-base-500, .group-hover\:text-base-600) {
+		color: var(--color-base-700);
+	}
 }
 
 /* Accessibility Mode: placeholders bottom out at 1.58:1 (WCAG 1.4.3 wants 4.5:1). */

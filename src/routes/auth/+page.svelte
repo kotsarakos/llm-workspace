@@ -39,6 +39,12 @@
 
 	const i18n = getContext('i18n');
 
+	// llm-workspace: visible sign-in fields
+	const FIELD =
+		'h-10 items-center rounded-xl border border-base-300 bg-base-0/80 px-3 transition-colors focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-500/25 dark:border-base-0/15 dark:bg-base-0/5 dark:focus-within:border-violet-400';
+	const INPUT =
+		'auth-input text-[0.8125rem] leading-5 outline-hidden placeholder:text-base-600 dark:placeholder:text-base-400';
+
 	let loaded = false;
 
 	let mode = $config?.features.enable_ldap ? 'ldap' : 'signin';
@@ -391,15 +397,17 @@
 													class="text-[0.8125rem] leading-5 font-normal text-left mb-1 block"
 													>{$i18n.t('Name')}</label
 												>
-												<input
-													bind:value={name}
-													type="text"
-													id="name"
-													class="my-0.5 w-full text-[0.8125rem] leading-5 outline-hidden bg-transparent placeholder:text-base-300 dark:placeholder:text-base-600"
-													autocomplete="name"
-													placeholder={$i18n.t('Enter Your Full Name')}
-													required
-												/>
+												<div class="flex {FIELD}">
+													<input
+														bind:value={name}
+														type="text"
+														id="name"
+														class="w-full bg-transparent {INPUT}"
+														autocomplete="name"
+														placeholder={$i18n.t('Enter Your Full Name')}
+														required
+													/>
+												</div>
 											</div>
 										{/if}
 
@@ -410,16 +418,18 @@
 													class="text-[0.8125rem] leading-5 font-normal text-left mb-1 block"
 													>{$i18n.t('Username')}</label
 												>
-												<input
-													bind:value={ldapUsername}
-													type="text"
-													class="my-0.5 w-full text-[0.8125rem] leading-5 outline-hidden bg-transparent placeholder:text-base-300 dark:placeholder:text-base-600"
-													autocomplete="username"
-													name="username"
-													id="username"
-													placeholder={$i18n.t('Enter Your Username')}
-													required
-												/>
+												<div class="flex {FIELD}">
+													<input
+														bind:value={ldapUsername}
+														type="text"
+														class="w-full bg-transparent {INPUT}"
+														autocomplete="username"
+														name="username"
+														id="username"
+														placeholder={$i18n.t('Enter Your Username')}
+														required
+													/>
+												</div>
 											</div>
 										{:else}
 											<div class="mb-2">
@@ -428,17 +438,19 @@
 													class="text-[0.8125rem] leading-5 font-normal text-left mb-1 block"
 													>{$i18n.t('Email')}</label
 												>
-												<input
-													bind:value={email}
-													type="text"
-													inputmode="email"
-													id="email"
-													class="my-0.5 w-full text-[0.8125rem] leading-5 outline-hidden bg-transparent placeholder:text-base-300 dark:placeholder:text-base-600"
-													autocomplete="email"
-													name="email"
-													placeholder={$i18n.t('Enter Your Email')}
-													required
-												/>
+												<div class="flex {FIELD}">
+													<input
+														bind:value={email}
+														type="text"
+														inputmode="email"
+														id="email"
+														class="w-full bg-transparent {INPUT}"
+														autocomplete="email"
+														name="email"
+														placeholder={$i18n.t('Enter Your Email')}
+														required
+													/>
+												</div>
 											</div>
 										{/if}
 
@@ -452,7 +464,8 @@
 												bind:value={password}
 												type="password"
 												id="password"
-												class="my-0.5 w-full text-[0.8125rem] leading-5 outline-hidden bg-transparent placeholder:text-base-300 dark:placeholder:text-base-600"
+												outerClassName={`flex ${FIELD}`}
+												class={INPUT}
 												placeholder={$i18n.t('Enter Your Password')}
 												autocomplete={mode === 'signup' ? 'new-password' : 'current-password'}
 												name="password"
@@ -473,7 +486,8 @@
 													bind:value={confirmPassword}
 													type="password"
 													id="confirm-password"
-													class="my-0.5 w-full text-[0.8125rem] leading-5 outline-hidden bg-transparent"
+													outerClassName={`flex ${FIELD}`}
+													class={INPUT}
 													placeholder={$i18n.t('Confirm Your Password')}
 													autocomplete="new-password"
 													name="confirm-password"
@@ -487,7 +501,7 @@
 									{#if $config?.features.enable_login_form || $config?.features.enable_ldap || form}
 										{#if mode === 'ldap'}
 											<button
-												class="bg-base-700/5 hover:bg-base-700/10 dark:bg-base-100/5 dark:hover:bg-base-100/10 dark:text-base-300 dark:hover:text-base-0 transition w-full rounded-full font-normal text-[0.8125rem] leading-5 py-2.5 aria-disabled:opacity-50 flex justify-center"
+												class="bg-violet-600 hover:bg-violet-700 text-white transition w-full rounded-full font-normal text-[0.8125rem] leading-5 py-2.5 aria-disabled:opacity-50 flex justify-center"
 												type="submit"
 												aria-disabled={submitting}
 											>
@@ -509,6 +523,8 @@
 												color={ACCENT.violet}
 												trailColor={ACCENT.cyan}
 												radius={999}
+												backgroundColor="#7c3aed"
+												textColor="#ffffff"
 												stars={2}
 												glow={0.8}
 												duration={5}
@@ -748,3 +764,18 @@
 		{/if}
 	{/if}
 </div>
+
+<style>
+	/* Saved logins: the browser paints its own colour behind autofilled text. Clipping it to the
+	   letters, which are filled on top in our own colour, leaves the field looking like any other. */
+	:global(.auth-input:autofill) {
+		background-clip: text !important;
+		-webkit-text-fill-color: var(--color-base-1000);
+		caret-color: var(--color-base-1000);
+	}
+
+	:global(.dark .auth-input:autofill) {
+		-webkit-text-fill-color: var(--color-base-100);
+		caret-color: var(--color-base-100);
+	}
+</style>
