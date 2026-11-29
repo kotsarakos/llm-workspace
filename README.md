@@ -70,11 +70,18 @@ Built on [Open WebUI](https://github.com/open-webui/open-webui), extended with c
     </td>
   </tr>
   <tr>
-    <td colspan="3" valign="top">
+    <td width="33%" valign="top">
       <h3>🎯 <a href="mcp-servers/focus/">Focus</a></h3>
       <i>"Focus for 25 minutes with jazz"</i><br><br>
-      Music, a live countdown in the chat and a notification at the end. An MCP server that calls the Spotify and Notifications servers.
+      Music, a live countdown in the chat and a notification at the end. An MCP server that calls other MCP servers.
     </td>
+    <td width="33%" valign="top">
+      <h3>🔊 <a href="mcp-servers/media-control/">Media Control</a></h3>
+      <i>"Set the volume to 30%"</i><br>
+      <i>"Pause the YouTube video"</i><br><br>
+      Volume and playback in any Windows app, with a volume limit.
+    </td>
+    <td width="33%"></td>
   </tr>
 </table>
 
@@ -173,7 +180,7 @@ With local models, your chats and tool results stay on your computer. Connecting
 
 ## 🚀 Quick start
 
-**You need** [Docker](https://docs.docker.com/get-docker/), [Ollama](https://ollama.com) and [uv](https://docs.astral.sh/uv/) on Linux, or Windows with WSL2. Spotify desktop control needs Windows.
+**You need** [Docker](https://docs.docker.com/get-docker/), [Ollama](https://ollama.com) and [uv](https://docs.astral.sh/uv/) on Linux, or Windows with WSL2. Spotify desktop control and Media Control need Windows.
 
 ```bash
 git clone https://github.com/kotsarakos/llm-workspace.git
@@ -208,7 +215,7 @@ llm-workspace/
 ├── mcp-servers/        custom MCP servers, one folder each
 │   ├── spotify/        notifications/   pc-specs/
 │   ├── weather/        file-finder/     email/
-│   └── focus/
+│   └── focus/          media-control/
 ├── models/             custom Ollama models (gemma3-tools)
 ├── src/  backend/      the Open WebUI application this project builds on
 ├── docker/             optional Docker Compose setups from Open WebUI
@@ -219,7 +226,7 @@ llm-workspace/
 
 ## 🧭 Roadmap
 
-- [x] Custom MCP servers for music, reminders, specs, weather, files, email and focus
+- [x] Custom MCP servers for music, reminders, specs, weather, files, email, focus and media
 - [x] Tool calling for Gemma 3
 - [x] Interactive tool cards inside the chat
 - [x] CI for the MCP servers
