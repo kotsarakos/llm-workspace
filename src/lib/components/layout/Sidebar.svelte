@@ -789,7 +789,7 @@
 		}
 	};
 
-	const MIN_WIDTH = 220;
+	const MIN_WIDTH = 235; // llm-workspace: was 220, room for the calendar button
 	const MAX_WIDTH = 480;
 	let viewportWidth = 320;
 	$: mobileWidth = Math.min(380, Math.max(0, viewportWidth - 40));
@@ -1457,6 +1457,21 @@
 						{#if $config?.features?.enable_notifications}<InboxButton
 								onClose={() => inboxHost.close()}
 							/>{/if}
+						<!-- llm-workspace: direct access to the calendar, also found in the user menu -->
+						{#if isMenuItemVisible('calendar')}
+							<Tooltip content={$i18n.t('Calendar')} placement="bottom">
+								<a
+									id="sidebar-header-calendar-button"
+									class="flex size-[1.875rem] shrink-0 items-center justify-center rounded-lg transition hover:bg-base-100 dark:hover:bg-base-900"
+									href="/calendar"
+									draggable="false"
+									aria-label={$i18n.t('Calendar')}
+									on:click={itemClickHandler}
+								>
+									<CalendarIcon className="size-4" strokeWidth="1.5" />
+								</a>
+							</Tooltip>
+						{/if}
 						<Tooltip
 							content={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
 							placement="bottom"
