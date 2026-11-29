@@ -6,7 +6,7 @@
 	import ImagePreview from './ImagePreview.svelte';
 	import XMark from '$lib/components/icons/XMark.svelte';
 	import Photo from '$lib/components/icons/Photo.svelte';
-	import { getContext } from 'svelte';
+	import { getContext, onDestroy } from 'svelte';
 
 	export let src = '';
 	export let alt = '';
@@ -29,19 +29,38 @@
 
 	let showImagePreview = false;
 
+	// llm-workspace: connections to other sites can drop for a moment, so try those images again.
+	const RETRY_DELAYS = [1000, 2000, 4000];
+	let retries = 0;
+	let waiting = false;
+	let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
 	let failed = false;
 	let attemptedSrc = '';
 	$: compactUnavailable = /(?:^|\s)(?:size-|w-|h-)/.test(imageClassName);
 	$: if (_src !== attemptedSrc) {
 		attemptedSrc = _src;
 		failed = false;
+		clearTimeout(retryTimer);
+		retries = 0;
+		waiting = false;
 	}
 
 	const handleError = () => {
+		if (/^https?:/i.test(_src) && retries < RETRY_DELAYS.length) {
+			waiting = true;
+			retryTimer = setTimeout(() => {
+				waiting = false;
+				retries += 1;
+			}, RETRY_DELAYS[retries]);
+			return;
+		}
 		failed = true;
 		showImagePreview = false;
 		onError();
 	};
+
+	onDestroy(() => clearTimeout(retryTimer));
 </script>
 
 {#if !failed}
@@ -70,14 +89,22 @@
 			aria-label={$i18n.t('Show image preview')}
 			type="button"
 		>
-			<img
-				src={_src}
-				{alt}
-				class={imageClassName}
-				draggable="false"
-				data-cy="image"
-				on:error={handleError}
-			/>
+			{#if waiting}
+				<div
+					class="{imageClassName} {compactUnavailable
+						? ''
+						: 'h-32 w-64 max-w-full'} animate-pulse bg-base-100 dark:bg-base-850"
+				></div>
+			{:else}
+				<img
+					src={_src}
+					{alt}
+					class={imageClassName}
+					draggable="false"
+					data-cy="image"
+					on:error={handleError}
+				/>
+			{/if}
 		</button>
 	{/if}
 
