@@ -14,7 +14,11 @@ from mcp.types import ToolAnnotations
 
 from nasa_mcp.client import NasaClient
 from nasa_mcp.config import get_settings
-from nasa_mcp.service import Collection, NasaService, Notification, Rover, Table
+from nasa_mcp.earth import Collection
+from nasa_mcp.exoplanets import Table
+from nasa_mcp.mars import Rover
+from nasa_mcp.service import NasaService
+from nasa_mcp.space_weather import Notification
 
 settings = get_settings()
 service = NasaService(NasaClient(settings.api_key))

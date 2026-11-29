@@ -5,10 +5,12 @@ from datetime import date
 import httpx
 import pytest
 
+from nasa_mcp import server
 from nasa_mcp.client import CACHE_SECONDS, NasaClient
 from nasa_mcp.config import Settings
-from nasa_mcp import server
-from nasa_mcp.service import DONKI, MISSIONS, NasaService
+from nasa_mcp.mars import MISSIONS
+from nasa_mcp.service import NasaService
+from nasa_mcp.space_weather import DONKI
 
 KEY = "test-key-123"
 TODAY = date(2026, 11, 29)
@@ -237,9 +239,17 @@ def test_picture():
     fake = Pictures([article()])
     text = make(fake).get_astronomy_picture_of_day()
     assert text.startswith("A “Bright” [Nebula] (2026-11-29)")
-    assert "![A “Bright” Nebula](https://assets.science.nasa.gov/a/nebula.jpg?w=2048&h=9)" in text
+    assert "![A “Bright” Nebula](https://assets.science.nasa.gov/a/nebula.jpg?w=1024&h=1024)" in text
     assert "Gas and dust." in text and "Credit: Someone" in text and "moon" not in text
     assert [r.url.host for r in fake.requests] == ["science.nasa.gov"]
+
+
+@pytest.mark.parametrize(
+    ("size", "shown"), [("w=2014&amp;h=2048", "w=1024&h=1024"), ("w=960&amp;h=678", "w=960&h=678")]
+)
+def test_large_pictures_are_scaled_down(size, shown):
+    media = f'<img src="https://assets.science.nasa.gov/a.jpg?{size}&amp;fit=clip">'
+    assert f"a.jpg?{shown}&fit=clip)" in make(Pictures([article(media)])).get_astronomy_picture_of_day()
 
 
 def test_credit_is_not_doubled():
@@ -307,9 +317,9 @@ def test_api_placeholder_is_refused():
 
 
 def test_random_pictures(monkeypatch):
-    from nasa_mcp import service
+    from nasa_mcp import pictures
 
-    monkeypatch.setattr(service.random, "randrange", lambda n: 0)
+    monkeypatch.setattr(pictures.random, "randrange", lambda n: 0)
     fake = Pictures([article(link="apod-1995-june-16-earth", day="1995-06-16T00:00:00")])
     assert make(fake).get_astronomy_picture_of_day(count=2).count("![") == 2
 
@@ -612,7 +622,7 @@ def test_photos_by_date_read_every_batch():
     class Batches(Fake):
         def __call__(self, request):
             page = int(request.url.params["page"])
-            self.data = curiosity((4000, f"2023-11-0{7 if page else 8}T01:00", None), total=150)
+            self.data = curiosity((4000, f"2023-11-0{7 if page else 8}T01:00", None), total=1500)
             return super().__call__(request)
 
     fake = Batches()

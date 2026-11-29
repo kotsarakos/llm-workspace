@@ -14,6 +14,18 @@ _VIDEO = re.compile(r'<source[^>]*?\ssrc="(https://assets\.science\.nasa\.gov/[A
 _YOUTUBE = re.compile(r'<iframe[^>]*?\ssrc="https://www\.youtube(?:-nocookie)?\.com/embed/([A-Za-z0-9_-]+)')
 
 
+# The largest side of a picture, enough for the chat. The originals are several times as heavy.
+MAX_SIDE = 1024
+
+
+def _smaller(url: str) -> str:
+    """NASA's image service scales to the w and h in the link, and keeps the proportions."""
+    size = re.search(r"\?w=(\d+)&h=(\d+)", url)
+    if not size or max(int(size[1]), int(size[2])) <= MAX_SIDE:
+        return url
+    return url.replace(size[0], f"?w={MAX_SIDE}&h={MAX_SIDE}", 1)
+
+
 def _text(html: str) -> str:
     text = " ".join(unescape(re.sub(r"<[^>]+>", "", html)).split())
     # Links leave a space before the punctuation that follows them.
@@ -50,7 +62,7 @@ def read_article(article: dict[str, Any]) -> dict[str, str] | None:
         "credit": re.sub(r"^(?:Image )?Credit:\s*", "", _text(_find(r"Credit:?\s*</th>\s*<td[^>]*>(.*?)</td>", html))),
     }
     if image := _IMAGE.search(media):
-        return {**item, "media_type": "image", "url": unescape(image[1])}
+        return {**item, "media_type": "image", "url": _smaller(unescape(image[1]))}
     if youtube := _YOUTUBE.search(media):
         return {
             **item,
