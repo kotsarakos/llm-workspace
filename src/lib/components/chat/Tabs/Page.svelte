@@ -73,6 +73,7 @@
 		'/automations': () => import('$lib/components/automations/Automations.svelte'),
 		'/automations/:id': () => import('$lib/components/automations/Automation.svelte'),
 		'/calendar': () => import('$lib/components/calendar/Calendar.svelte'),
+		'/tools': () => import('$lib/components/llm-workspace/MyTools.svelte'),
 		'/workspace': () => import('$lib/components/workspace/WorkspaceRedirect.svelte'),
 		'/workspace/models': () => import('$lib/components/workspace/Models.svelte'),
 		'/workspace/models/create': () => import('$lib/components/workspace/Models/CreateModel.svelte'),

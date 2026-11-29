@@ -18,6 +18,7 @@
 	import ChevronUp from '../icons/ChevronUp.svelte';
 	import ChevronDown from '../icons/ChevronDown.svelte';
 	import Spinner from './Spinner.svelte';
+	import Elapsed from '$lib/components/llm-workspace/Elapsed.svelte';
 
 	export let open = false;
 
@@ -95,7 +96,7 @@
 						{:else if attributes?.done === 'true' || messageDone}
 							{$i18n.t('Thought')}
 						{:else}
-							{$i18n.t('Thinking...')}
+							{$i18n.t('Thinking...')}<Elapsed />
 						{/if}
 					{:else if attributes?.type === 'code_interpreter'}
 						{#if attributes?.done === 'true' || messageDone}

@@ -62,6 +62,8 @@
 		depth?: number;
 		order?: SplitFlapOrder;
 		tileStyle?: SplitFlapTileStyle;
+		/** Use the page font at its natural letter widths instead of equal tiles. */
+		proportional?: boolean;
 		className?: string;
 		style?: CSSProperties;
 		[key: string]: unknown;
@@ -182,6 +184,7 @@
 		depth = 0.5,
 		order = 'left',
 		tileStyle = 'board',
+		proportional = false,
 		className = '',
 		style = {},
 		...rest
@@ -437,6 +440,7 @@
 		[
 			'split-flap-text',
 			minimal && 'split-flap-text--minimal',
+			proportional && 'split-flap-text--proportional',
 			sheen > 0 && 'split-flap-text--glare',
 			'relative inline-flex items-center whitespace-pre select-none',
 			className
@@ -472,6 +476,10 @@
 	<span class="sr-only">{label}</span>
 	{#each tiles as tile, index (`${index}-${tiles.length}`)}
 		<span class={`split-flap-text__tile${tile.flipping ? ' is-flipping' : ''}`} aria-hidden="true">
+			{#if proportional}
+				<!-- llm-workspace: the settled letter sets the tile's width -->
+				<span class="invisible">{toGlyph(normalizedPhrases[activeIndex]?.[index] ?? ' ')}</span>
+			{/if}
 			{#key minimal ? tile.tick : 'top'}
 				<span class="split-flap-text__half split-flap-text__half--top">
 					<span class="split-flap-text__char"
@@ -891,5 +899,25 @@
 		.split-flap-text__half {
 			animation: none !important;
 		}
+	}
+
+	.split-flap-text--proportional {
+		font-family: inherit;
+		font-weight: 500;
+		letter-spacing: normal;
+	}
+
+	.split-flap-text--proportional .split-flap-text__tile {
+		width: auto;
+		white-space: normal;
+		height: 1.3em;
+		line-height: 1.3;
+		overflow: visible;
+	}
+
+	.split-flap-text--proportional .split-flap-text__half,
+	.split-flap-text--proportional .split-flap-text__flap {
+		overflow-x: visible;
+		overflow-y: clip;
 	}
 </style>

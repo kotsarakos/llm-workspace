@@ -270,7 +270,7 @@
 		<!-- Embed Mode: Show iframes without collapsible behavior -->
 		<div class="py-1 w-full cursor-pointer">
 			<div class="w-full text-xs text-base-500">
-				{attributes.name}
+				{displayLabel || attributes.name}
 			</div>
 			{#each embeds as embed, idx}
 				<div class="my-2" id={`${componentId}-tool-call-embed-${idx}`}>
@@ -310,7 +310,7 @@
 					<!-- llm-workspace: animated tool-call chip -->
 					<CallChip
 						icon={chipIcon}
-						name={toolName ?? ''}
+						name={displayLabel || (toolName ?? '')}
 						argument={chipArgument}
 						status={chipStatus}
 						expectedMs={2500}

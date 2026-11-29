@@ -29,6 +29,7 @@
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import GradientText from '$lib/components/svelte-bits/GradientText.svelte';
 	import { ACCENT_STOPS, isDarkMode } from '$lib/components/svelte-bits/theme';
+	import ToolSuggestions from '$lib/components/llm-workspace/ToolSuggestions.svelte';
 	import SplitFlapText from '$lib/components/svelte-bits/SplitFlapText.svelte';
 
 	import EyeSlash from '$lib/components/icons/EyeSlash.svelte';
@@ -279,12 +280,13 @@
 							loop={false}
 							padTo={1}
 							align="center"
-							fontSize={22}
-							gap={3}
-							tileRadius={5}
+							tileStyle="minimal"
+							proportional
+							depth={0}
+							fontSize={26}
+							gap={0}
 							flipsPerChar={6}
 							stagger={0.03}
-							tileColor={$isDarkMode ? '#1e1b4b' : '#ede9fe'}
 							textColor={$isDarkMode ? '#ede9fe' : '#4c1d95'}
 							aria-hidden="true"
 						/>
@@ -419,6 +421,14 @@
 				{#if !$temporary}
 					<ContinueFolders />
 				{/if}
+				<ToolSuggestions
+					onSelect={async (toolId, text) => {
+						// The question only makes sense with its tool on.
+						if (!selectedToolIds.includes(toolId)) selectedToolIds = [...selectedToolIds, toolId];
+						await tick();
+						onSelect({ type: 'prompt', data: text });
+					}}
+				/>
 				{#if showRecentChats}
 					<div in:fade={{ duration: 150 }}>
 						<RecentChats chats={$recentChats} showIdentifier={!selectedSuggestionPrompts?.length} />

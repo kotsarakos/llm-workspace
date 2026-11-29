@@ -201,7 +201,7 @@
 	}
 
 	$effect(() => {
-		if (!animated) return;
+		if (!animated || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 		const angleStart = 110;
 		const angleEnd = 465;
 		sweepActive = true;

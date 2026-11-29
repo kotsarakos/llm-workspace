@@ -99,6 +99,7 @@
 	import WorkspaceIcon from '$lib/components/layout/Sidebar/icons/Workspace.svelte';
 	import ClockIcon from '$lib/components/layout/Sidebar/icons/Clock.svelte';
 	import CalendarIcon from '$lib/components/layout/Sidebar/icons/Calendar.svelte';
+	import WrenchIcon from '$lib/components/icons/Wrench.svelte';
 	import CodeIcon from '$lib/components/layout/Sidebar/icons/Code.svelte';
 	import { fileIconName } from './FileNav/fileIcon';
 	import UntitledFile from './Tabs/UntitledFile.svelte';
@@ -673,6 +674,7 @@
 		workspace: WorkspaceIcon,
 		automations: ClockIcon,
 		calendar: CalendarIcon,
+		tools: WrenchIcon,
 		playground: CodeIcon,
 		home: HomeIcon,
 		channels: HashtagIcon
@@ -2552,12 +2554,17 @@
 			: ''} gap-1 shrink-0 pointer-events-auto select-none col-start-1 row-start-1 min-w-0 z-10"
 	>
 		<div class="flex items-center gap-0.5 flex-1 min-w-0 py-0.5">
+			<!-- A tablist may only hold tabs, and the strip also holds their close and menu buttons. -->
 			<div
 				role="tablist"
+				class="sr-only"
+				aria-label={$i18n.t('Tabs')}
+				aria-owns={group.tabIds.map(toTabDomId).join(' ')}
+			></div>
+			<div
+				role="presentation"
 				data-swipe-no-gesture
 				use:makeTabsSortable
-				tabindex="-1"
-				aria-label={$i18n.t('Tabs')}
 				on:keydown={navigateTabs}
 				class="panel-tab-strip flex items-center gap-0.5 min-w-0 overflow-x-auto"
 				on:wheel|nonpassive={(event) => {
@@ -2684,7 +2691,7 @@
 									>{@render chatTabActions[tab.id]?.()}</span
 								>{/if}<button
 								type="button"
-								class="flex items-center justify-center w-4 h-4 rounded text-base-400 hover:bg-base-200 hover:text-base-700 dark:hover:bg-base-0/10 dark:hover:text-base-0"
+								class="-me-1 flex items-center justify-center size-6 rounded text-base-400 hover:bg-base-200 hover:text-base-700 dark:hover:bg-base-0/10 dark:hover:text-base-0"
 								title={[
 									$i18n.t('Close'),
 									$settings?.keyboardShortcuts !== false ? formatChord($keybindings.closeTab) : ''

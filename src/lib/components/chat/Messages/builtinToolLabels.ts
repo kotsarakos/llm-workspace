@@ -1,6 +1,9 @@
 // Fixed labels for Open WebUI's own builtin tools, used when the model wrote none.
 // Each t() call is a literal key so the i18n parser picks it up.
 
+import i18next from 'i18next';
+import { ownToolLabel } from '$lib/components/llm-workspace/tools';
+
 type Translate = (key: string) => string;
 type Labels = [running: string, done: string, failed: string];
 
@@ -205,6 +208,6 @@ export function toolCallLabel(
 		(failed && fixed?.[2]) ||
 		(done ? attributes?.display_label : attributes?.running_label) ||
 		fixed?.[done ? 1 : 0] ||
-		''
+		ownToolLabel(name, done, failed, i18next.language)
 	);
 }

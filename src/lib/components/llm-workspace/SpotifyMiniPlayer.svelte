@@ -8,7 +8,7 @@
 	import TiltedCard from '$lib/components/svelte-bits/TiltedCard.svelte';
 	import GlareHover from '$lib/components/svelte-bits/GlareHover.svelte';
 	import { isDarkMode } from '$lib/components/svelte-bits/theme';
-	import { SPOTIFY_NOW_PLAYING_URL } from './config';
+	import { config } from '$lib/stores';
 
 	type Track = {
 		title: string;
@@ -31,9 +31,11 @@
 		};
 
 		async function poll() {
-			if (document.hidden) return schedule();
+			// Set by start.sh, so it follows the port of the Spotify MCP server.
+			const url = $config?.llm_workspace?.spotify_now_playing_url;
+			if (document.hidden || !url) return schedule();
 			try {
-				const res = await fetch(SPOTIFY_NOW_PLAYING_URL, { cache: 'no-store' });
+				const res = await fetch(url, { cache: 'no-store' });
 				const data = await res.json();
 				track = data?.available && data.track?.title ? data.track : null;
 			} catch {

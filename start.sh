@@ -122,6 +122,7 @@ docker run -d --name "$CONTAINER" \
   -e TOOL_SERVER_CONNECTIONS="$TOOL_SERVERS" \
   -e WEBUI_SECRET_KEY_FILE=/app/backend/data/.webui_secret_key \
   -e RAG_EMBEDDING_MODEL_AUTO_UPDATE=False \
+  -e SPOTIFY_NOW_PLAYING_URL="http://localhost:${SPOTIFY_MCP_PORT}/now-playing" \
   -e ENABLE_TAGS_GENERATION=False \
   -e ENABLE_FOLLOW_UP_GENERATION=False \
   -e DEFAULT_MODEL_PARAMS='{"keep_alive":"30m"}' \

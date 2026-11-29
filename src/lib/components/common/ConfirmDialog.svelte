@@ -237,7 +237,7 @@
 								textColor={$isDarkMode ? '#fecaca' : '#991b1b'}
 								fillTextColor="#ffffff"
 								onHold={confirmHandler}
-								className="w-full h-7 text-xs"
+								className="w-full h-7! px-2.5! text-xs!"
 							/>
 						{:else}
 							<button

@@ -2603,6 +2603,8 @@ async def get_app_config(request: Request):
                 'default_models': ','.join(group_defaults) if group_defaults else config.get('ui.default_models'),
                 'fallback_default_models': config.get('ui.default_models'),
                 'default_pinned_models': config.get('ui.default_pinned_models'),
+                # llm-workspace: where the browser finds the Spotify MCP server, set by start.sh.
+                'llm_workspace': {'spotify_now_playing_url': os.getenv('SPOTIFY_NOW_PLAYING_URL', '')},
                 'default_prompt_suggestions': config.get('ui.prompt_suggestions'),
                 'default_prompt_suggestions_i18n': config.get('ui.prompt_suggestions_i18n'),
                 **({'user_count': user_count} if user_count is not None else {}),

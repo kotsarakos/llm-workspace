@@ -3036,7 +3036,7 @@
 
 									<div class="self-end flex space-x-1 mr-1 min-w-0 gap-[0.03125rem]">
 										{#if $models !== null}
-											<div class="flex min-w-0 max-w-[10rem] items-center sm:max-w-[13rem]">
+											<div class="flex min-w-0 max-w-[12rem] items-center sm:max-w-[17rem]">
 												<ModelSelector
 													bind:this={modelSelector}
 													multipleEnabled={multipleModels}

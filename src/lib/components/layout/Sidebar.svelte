@@ -112,6 +112,8 @@
 	import PinnedModelList from './Sidebar/PinnedModelList.svelte';
 	import PinnedNoteList from './Sidebar/PinnedNoteList.svelte';
 	import CalendarIcon from './Sidebar/icons/Calendar.svelte';
+	import WrenchIcon from '$lib/components/icons/Wrench.svelte';
+	import { pick } from '$lib/components/llm-workspace/text';
 	import ClockIcon from './Sidebar/icons/Clock.svelte';
 	import CodeIcon from './Sidebar/icons/Code.svelte';
 	import EditPencilIcon from './Sidebar/icons/EditPencil.svelte';
@@ -136,7 +138,7 @@
 	import MoreHorizontalIcon from './Sidebar/icons/MoreHorizontal.svelte';
 	import MobileSwipePanel from '../common/MobileSwipePanel.svelte';
 
-	const DEFAULT_PINNED_ITEMS = ['notes', 'workspace'];
+	const DEFAULT_PINNED_ITEMS = ['notes', 'workspace', 'tools'];
 
 	let scrollTop = 0;
 
@@ -386,6 +388,9 @@
 					$config?.features?.enable_calendar &&
 					($user?.role === 'admin' || $user?.permissions?.features?.calendar)
 				);
+			// llm-workspace: the connected MCP servers
+			case 'tools':
+				return $config?.features?.enable_tool_servers;
 			case 'playground':
 				return $user?.role === 'admin';
 			default:
@@ -399,6 +404,11 @@
 			workspace: { label: $i18n.t('Workspace'), href: '/workspace', iconType: 'workspace' },
 			automations: { label: $i18n.t('Automations'), href: '/automations', iconType: 'automations' },
 			calendar: { label: $i18n.t('Calendar'), href: '/calendar', iconType: 'calendar' },
+			tools: {
+				label: pick({ en: 'My tools', el: 'Τα εργαλεία μου' }, $i18n.language),
+				href: '/tools',
+				iconType: 'tools'
+			},
 			playground: { label: $i18n.t('Playground'), href: '/playground', iconType: 'playground' }
 		};
 		return items[id];
@@ -1339,6 +1349,8 @@
 												<ClockIcon className="size-4" strokeWidth="1.5" />
 											{:else if itemId === 'calendar'}
 												<CalendarIcon className="size-4" strokeWidth="1.5" />
+											{:else if itemId === 'tools'}
+												<WrenchIcon className="size-4" strokeWidth="1.5" />
 											{:else if itemId === 'playground'}
 												<CodeIcon className="size-4" strokeWidth="1.5" />
 											{/if}
@@ -1602,6 +1614,8 @@
 													<ClockIcon className="size-4" strokeWidth="1.5" />
 												{:else if itemId === 'calendar'}
 													<CalendarIcon className="size-4" strokeWidth="1.5" />
+												{:else if itemId === 'tools'}
+													<WrenchIcon className="size-4" strokeWidth="1.5" />
 												{:else if itemId === 'playground'}
 													<CodeIcon className="size-4" strokeWidth="1.5" />
 												{/if}

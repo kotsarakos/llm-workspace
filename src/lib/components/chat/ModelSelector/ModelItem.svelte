@@ -18,6 +18,7 @@
 	import EllipsisHorizontal from '$lib/components/icons/EllipsisHorizontal.svelte';
 	import { toast } from 'svelte-sonner';
 	import Tag from '$lib/components/icons/Tag.svelte';
+	import LocationBadge from '$lib/components/llm-workspace/LocationBadge.svelte';
 	import Label from '$lib/components/icons/Label.svelte';
 
 	const i18n = getContext<typeof import('$lib/i18n').default>('i18n');
@@ -171,6 +172,8 @@
 						</div>
 					{/if}
 				{/if}
+
+				<LocationBadge models={[item.model]} />
 
 				{#if item.model.loaded}
 					<div class="flex items-center px-0.5">

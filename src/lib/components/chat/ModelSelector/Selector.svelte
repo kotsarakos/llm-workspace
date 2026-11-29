@@ -53,6 +53,7 @@
 	import Keyframes from '$lib/components/icons/Keyframes.svelte';
 	import TagSelector from '$lib/components/workspace/common/TagSelector.svelte';
 
+	import LocationBadge from '$lib/components/llm-workspace/LocationBadge.svelte';
 	import ModelItem from './ModelItem.svelte';
 	import { getChatContext } from '$lib/components/chat/context';
 
@@ -220,6 +221,11 @@
 	$: primaryValue = selectedValues[0] ?? '';
 	$: selectedModel = items.find((item) => item.value === primaryValue) ?? '';
 	$: selectedCount = selectedValues.filter(Boolean).length;
+	$: selectedModels = items
+		.filter((item) =>
+			compareEnabled ? selectedValues.includes(item.value) : item === selectedModel
+		)
+		.map((item) => item.model);
 	$: triggerLabel = selectedModel
 		? compareEnabled && selectedCount > 1
 			? `${selectedModel.label} +${selectedCount - 1}`
@@ -916,6 +922,7 @@
 			}}
 		>
 			<span class="min-w-0 flex-1 truncate">{triggerLabel}</span>
+			<LocationBadge models={selectedModels} />
 			<ChevronDown className="ml-1 size-2.5 shrink-0 self-center" strokeWidth="2.5" />
 		</div>
 	</button>

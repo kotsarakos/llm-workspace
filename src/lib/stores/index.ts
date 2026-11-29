@@ -464,6 +464,7 @@ type Config = {
 	default_models: string;
 	fallback_default_models?: string | null;
 	default_pinned_models?: string | null;
+	llm_workspace?: { spotify_now_playing_url?: string };
 	default_prompt_suggestions: PromptSuggestion[] | null;
 	default_prompt_suggestions_i18n?: Record<string, { suggestion_prompts: PromptSuggestion[] }>;
 	features: {
