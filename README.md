@@ -188,8 +188,11 @@ With local models, your chats and tool results stay on your computer. Connecting
 
 **You need** [Docker](https://docs.docker.com/get-docker/), [Ollama](https://ollama.com) and [uv](https://docs.astral.sh/uv/) on Linux, or Windows with WSL2. Spotify desktop control and Media Control need Windows.
 
+> [!NOTE]
+> This is the **slim** branch: a Docker image of about 0.9 GB instead of 6.5 GB, with the same chat and MCP servers. It leaves out document chat (RAG), PDF and Word reading, memories, local speech to text and DuckDuckGo search. For those, use the [main](https://github.com/kotsarakos/llm-workspace/tree/main) branch. Each version keeps its own accounts and chats, and one runs at a time.
+
 ```bash
-git clone https://github.com/kotsarakos/llm-workspace.git
+git clone -b slim https://github.com/kotsarakos/llm-workspace.git
 cd llm-workspace
 ./start.sh
 ```

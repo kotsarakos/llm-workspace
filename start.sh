@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start llm-workspace: MCP servers on the host + the web UI in Docker.
+# Start llm-workspace (slim branch): MCP servers on the host + the web UI in Docker.
 #   ./start.sh            start (builds the image the first time)
 #   ./start.sh --rebuild  rebuild the image from source first
 set -euo pipefail
@@ -24,7 +24,10 @@ export MEDIA_CONTROL_MCP_PORT="${MEDIA_CONTROL_MCP_PORT:-8773}"
 export NASA_MCP_PORT="${NASA_MCP_PORT:-8774}"
 # Web UI origins allowed to read the Spotify mini player data.
 export SPOTIFY_MCP_CORS_ORIGINS="${SPOTIFY_MCP_CORS_ORIGINS:-http://localhost:${PORT},http://127.0.0.1:${PORT}}"
-IMAGE=llm-workspace
+# Own image and data, so the full version on the main branch keeps its own. Same container name and port:
+# one version runs at a time, and starting one replaces the other.
+IMAGE=llm-workspace-slim
+VOLUME=llm-workspace-slim-data
 CONTAINER=llm-workspace
 RUN_DIR="$PWD/.run"
 
@@ -117,22 +120,21 @@ JSON
 # --- 4. web UI ---------------------------------------------------------------
 if [[ "${1:-}" == "--rebuild" ]] || ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
   say "Building the $IMAGE image (about 10 minutes the first time)..."
-  docker build -t "$IMAGE" .
+  docker build --build-arg USE_SLIM=true -t "$IMAGE" .
 fi
 
 say "Starting the web UI..."
 # WEBUI_SECRET_KEY_FILE: keep the generated key with the data. Otherwise every start makes a new one, which
 # logs everyone out and breaks the interactive cards in older chats.
-# RAG_EMBEDDING_MODEL_AUTO_UPDATE=False: use the embedding model built into the image. Otherwise the
-# first start downloads every format of it (about 1 GB) before the page opens.
+# ENABLE_MEMORIES=False: memories need a vector database, which the slim image does not have.
 docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
 docker run -d --name "$CONTAINER" \
   -p "127.0.0.1:${PORT}:8080" \
-  -v llm-workspace-data:/app/backend/data \
+  -v "$VOLUME":/app/backend/data \
   -e OLLAMA_BASE_URL="$OLLAMA_URL" \
   -e TOOL_SERVER_CONNECTIONS="$TOOL_SERVERS" \
   -e WEBUI_SECRET_KEY_FILE=/app/backend/data/.webui_secret_key \
-  -e RAG_EMBEDDING_MODEL_AUTO_UPDATE=False \
+  -e ENABLE_MEMORIES=False \
   -e SPOTIFY_NOW_PLAYING_URL="http://localhost:${SPOTIFY_MCP_PORT}/now-playing" \
   -e ENABLE_TAGS_GENERATION=False \
   -e ENABLE_FOLLOW_UP_GENERATION=False \
