@@ -15,7 +15,7 @@
 ![Svelte](https://img.shields.io/badge/Svelte-FF3E00?logo=svelte&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-**[Tools](#-what-you-can-ask)** · **[How it works](#-how-it-works)** · **[Engineering](#-engineering-highlights)** · **[Privacy](#-privacy)** · **[Quick start](#-quick-start)** · **[Roadmap](#-roadmap)**
+**[Tools](#-what-you-can-ask)** · **[How it works](#-how-it-works)** · **[Engineering](#-engineering-highlights)** · **[Privacy](#-privacy)** · **[Quick start](#-quick-start)** · **[Slim version](https://github.com/kotsarakos/llm-workspace/tree/slim)** · **[Roadmap](#-roadmap)**
 
 </div>
 
@@ -111,7 +111,7 @@ flowchart LR
     W -->|MCP · Streamable HTTP| M["MCP servers<br/>Python · localhost"]
     M -->|Focus calls Spotify<br/>and Notifications| M
     M --> D["Your computer<br/>apps · files · notifications"]
-    M -.-> A["Web APIs<br/>Spotify · Open-Meteo"]
+    M -.-> A["Web APIs<br/>Spotify · Open-Meteo · NASA"]
 
     classDef violet fill:#7c3aed,stroke:#a78bfa,color:#fff
     classDef blue fill:#2563eb,stroke:#60a5fa,color:#fff
@@ -193,6 +193,9 @@ git clone https://github.com/kotsarakos/llm-workspace.git
 cd llm-workspace
 ./start.sh
 ```
+
+> [!TIP]
+> **Short on space?** The [slim version](https://github.com/kotsarakos/llm-workspace/tree/slim) has the same chat, interface and MCP servers in a **0.9 GB** Docker image instead of 6.5 GB. It leaves out RAG, PDF and Word reading, memories, local speech to text and DuckDuckGo search: `git clone -b slim https://github.com/kotsarakos/llm-workspace.git`
 
 Open **http://localhost:3000**. The first account you create becomes the administrator. Choose a model, turn on the tools you want from the chat's tools menu, and ask.
 
