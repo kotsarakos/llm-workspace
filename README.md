@@ -15,17 +15,52 @@
 ![Svelte](https://img.shields.io/badge/Svelte-FF3E00?logo=svelte&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-**[Tools](#-what-you-can-ask)** · **[How it works](#-how-it-works)** · **[Engineering](#-engineering-highlights)** · **[Privacy](#-privacy)** · **[Quick start](#-quick-start)** · **[Roadmap](#-roadmap)**
+**[Slim or full](#-slim-or-full)** · **[Tools](#-what-you-can-ask)** · **[How it works](#-how-it-works)** · **[Engineering](#-engineering-highlights)** · **[Privacy](#-privacy)** · **[Quick start](#-quick-start)** · **[Roadmap](#-roadmap)**
 
 </div>
 
 <br>
+
+> [!IMPORTANT]
+> **This is the slim version.** The same chat, interface and MCP servers in a **0.9 GB** Docker image instead of 6.5 GB, without the local document and speech models. The full version is on the [main branch](https://github.com/kotsarakos/llm-workspace/tree/main).
 
 Chat with language models on your own machine and let them **do things**: play music, set reminders, find a file, check the weather, prepare an email. You write in plain English or Greek, the model picks a tool, and a small **MCP server** does the work.
 
 Built on [Open WebUI](https://github.com/open-webui/open-webui), extended with custom MCP servers, tool calling for a model that lacks it, and a redesigned interface.
 
 <img src="docs/assets/signin-demo.webp" alt="Animated sign-in screen" width="100%">
+
+## 🪶 Slim or full
+
+|                                             | Slim (this branch)                                    | [Full](https://github.com/kotsarakos/llm-workspace/tree/main) |
+| ------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------- |
+| **Docker image**                            | **0.9 GB**                                            | 6.5 GB                                                        |
+| **Memory after a fresh start**              | **about 340 MB**                                      | about 840 MB                                                  |
+| Chat with Ollama and hosted models          | ✅                                                    | ✅                                                            |
+| All 9 MCP servers and their cards           | ✅                                                    | ✅                                                            |
+| The redesigned interface                    | ✅                                                    | ✅                                                            |
+| Text, CSV and HTML files in the chat        | ✅ given to the model whole                           | ✅                                                            |
+| PDF and Word files                          | Needs an external document extractor                  | ✅                                                            |
+| Searching large documents (RAG)             | Needs PostgreSQL with pgvector and an embedding model | ✅                                                            |
+| Memories shared between chats               | Off, needs PostgreSQL with pgvector                   | ✅                                                            |
+| Speech to text with Whisper                 | Needs an external service, MP3 and WAV only           | ✅ local                                                      |
+| DuckDuckGo web search                       | Choose another provider                               | ✅                                                            |
+| Tools that install Python packages from Git | ❌                                                    | ✅                                                            |
+
+Image and memory were measured on WSL2 and do not include Ollama and its models.
+
+**Choose slim** to try the project quickly, or when disk space and memory are limited. **Choose full** for documents, memories and local speech.
+
+The smaller size comes from leaving out PyTorch, the embedding and Whisper models, the local vector database (Chroma), pandoc, ffmpeg, the compilers and the source maps.
+
+### Switch between them
+
+```bash
+git switch main && ./start.sh    # full
+git switch slim && ./start.sh    # slim
+```
+
+Each version has its own image and its own data, so accounts, chats and settings are not shared. One runs at a time, on the same address. Switching replaces the running one and keeps the data of both.
 
 ## 💬 What you can ask
 
@@ -111,7 +146,7 @@ flowchart LR
     W -->|MCP · Streamable HTTP| M["MCP servers<br/>Python · localhost"]
     M -->|Focus calls Spotify<br/>and Notifications| M
     M --> D["Your computer<br/>apps · files · notifications"]
-    M -.-> A["Web APIs<br/>Spotify · Open-Meteo"]
+    M -.-> A["Web APIs<br/>Spotify · Open-Meteo · NASA"]
 
     classDef violet fill:#7c3aed,stroke:#a78bfa,color:#fff
     classDef blue fill:#2563eb,stroke:#60a5fa,color:#fff
@@ -188,16 +223,13 @@ With local models, your chats and tool results stay on your computer. Connecting
 
 **You need** [Docker](https://docs.docker.com/get-docker/), [Ollama](https://ollama.com) and [uv](https://docs.astral.sh/uv/) on Linux, or Windows with WSL2. Spotify desktop control and Media Control need Windows.
 
-> [!NOTE]
-> This is the **slim** branch: a Docker image of about 0.9 GB instead of 6.5 GB, with the same chat and MCP servers. It leaves out document chat (RAG), PDF and Word reading, memories, local speech to text and DuckDuckGo search. For those, use the [main](https://github.com/kotsarakos/llm-workspace/tree/main) branch. Each version keeps its own accounts and chats, and one runs at a time.
-
 ```bash
 git clone -b slim https://github.com/kotsarakos/llm-workspace.git
 cd llm-workspace
 ./start.sh
 ```
 
-Open **http://localhost:3000**. The first account you create becomes the administrator. Choose a model, turn on the tools you want from the chat's tools menu, and ask.
+The first start builds the slim image. Open **http://localhost:3000**. The first account you create becomes the administrator. Choose a model, turn on the tools you want from the chat's tools menu, and ask.
 
 | Command                | What it does                             |
 | ---------------------- | ---------------------------------------- |
@@ -215,7 +247,7 @@ To change ports, the model or connect the Spotify Web API: `cp workspace.env.exa
 | **Tools**          | Python, MCP Python SDK, httpx, spotipy (OAuth 2.0 with PKCE), pydantic-settings, uv   |
 | **Frontend**       | SvelteKit, Svelte 5, TypeScript, Tailwind CSS, WebGL                                  |
 | **Quality**        | pytest, Ruff, Prettier, GitHub Actions                                                |
-| **Infrastructure** | Docker, Bash, WSL2 and Windows integration                                            |
+| **Infrastructure** | Docker (slim image), Bash, WSL2 and Windows integration                               |
 
 ## 📁 Project structure
 
@@ -227,7 +259,7 @@ llm-workspace/
 │   └── focus/          media-control/   nasa/
 ├── models/             custom Ollama models (gemma3-tools)
 ├── src/  backend/      the Open WebUI application this project builds on
-├── docker/             optional Docker Compose setups from Open WebUI
+├── docker/             optional Docker Compose setups from Open WebUI (full version)
 ├── docs/               security policy, troubleshooting, images
 ├── start.sh  stop.sh   one-command start and stop
 └── workspace.env.example
